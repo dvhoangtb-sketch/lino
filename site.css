@@ -500,3 +500,12 @@ html.ph-mo-mo { overflow: hidden; }
 .doc--thu .doc__t { opacity: 0.75; }
 .tag--thu { background: #FFF2D6 !important; color: #8A5300 !important; }
 .doc__i--khoa { font-size: 1rem; }
+
+/* the spot a "Đăng ký học thử" button lands on glows for a moment */
+.is-den { animation: den-sang 1.8s var(--ease, ease) both; border-radius: 22px; }
+@keyframes den-sang {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 0%, transparent); }
+  25% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--red) 22%, transparent); }
+  100% { box-shadow: 0 0 0 18px color-mix(in srgb, var(--red) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .is-den { animation: none; } }

@@ -43,18 +43,78 @@
     if (lenis) lenis.scrollTo(0, { duration: 1.6 }); else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     history.replaceState(null, '', location.pathname);
   });
+  /* a section can name the exact spot to land on (data-neo), e.g. the sign-up
+     form inside #dang-ky, so parents arrive with the fields in front of them */
+  function cho(hash) {
+    var el = null;
+    try { el = hash && hash.length > 1 ? document.querySelector(hash) : null; } catch (er) { el = null; }
+    if (!el) return null;
+    var neo = el.getAttribute('data-neo');
+    if (neo) {
+      var ds = el.querySelectorAll(neo);
+      for (var i = 0; i < ds.length; i++) if (!ds[i].hidden && ds[i].offsetParent !== null) return { el: ds[i], neo: true };
+    }
+    return { el: el, neo: false };
+  }
+  function lechTren() { return window.innerWidth <= 860 ? -20 : -36; }
+  function sang(el) {
+    el.classList.remove('is-den'); void el.offsetWidth; el.classList.add('is-den');
+    setTimeout(function () { el.classList.remove('is-den'); }, 1900);
+  }
+  /* the home page keeps growing for a moment (videos, scroll scenes), which
+     pushes the target down; keep nudging until it sits still where it should,
+     and stop as soon as the parent scrolls on their own */
+  var tuCuon = false, henGiu = 0;
+  ['wheel', 'touchmove', 'keydown'].forEach(function (t) { addEventListener(t, function () { tuCuon = true; }, { passive: true }); });
+  function nhay(el, off) {
+    if (lenis) lenis.scrollTo(el, { offset: off, immediate: true, force: true });
+    else window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + off);
+  }
+  function giu(el, off, lan, yen) {
+    clearTimeout(henGiu);
+    henGiu = setTimeout(function () {
+      if (tuCuon) return;
+      var lech = el.getBoundingClientRect().top - (-off);
+      if (Math.abs(lech) > 6) { nhay(el, off); yen = 0; } else yen++;
+      if (yen < 4 && lan < 30) giu(el, off, lan + 1, yen);
+    }, 220);
+  }
+  function denCho(hash, ngay) {
+    var c = cho(hash);
+    if (!c) return false;
+    var off = c.neo ? lechTren() : 0;
+    tuCuon = false;
+    if (ngay) { nhay(c.el, off); giu(c.el, off, 0, 0); }
+    else if (lenis) lenis.scrollTo(c.el, { offset: off, duration: 1.2, onComplete: function () { giu(c.el, off, 0, 0); } });
+    else { window.LinoScrollTo(c.el, off); setTimeout(function () { giu(c.el, off, 0, 0); }, 900); }
+    if (c.neo) setTimeout(function () { sang(c.el); }, ngay ? 400 : 1100);
+    return true;
+  }
+  window.LinoDenCho = denCho;
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href^="#"]');
-    if (!a) return;
-    var id = a.getAttribute('href');
-    if (id.length < 2) return;
-    var el = document.querySelector(id);
-    if (!el) return;
+    var a = e.target.closest && e.target.closest('a[href*="#"]');
+    if (!a || a.target === '_blank') return;
+    var id = a.hash;
+    if (!id || id.length < 2) return;
+    /* "#dang-ky" and "/#dang-ky" both count when we are already on that page */
+    var cung = a.getAttribute('href').charAt(0) === '#' || (a.origin === location.origin && a.pathname.replace(/\/index(\.html)?$/, '/') === location.pathname.replace(/\/index(\.html)?$/, '/'));
+    if (!cung || !cho(id)) return;
     e.preventDefault();
     closeSheet();
-    window.LinoScrollTo(el);
+    denCho(id, false);
     history.replaceState(null, '', id);
   });
+  /* arriving with #... from another page: the page lays itself out first
+     (decorations, images, fonts), so land once it is ready and once more after */
+  if (location.hash.length > 1) {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    var hash0 = location.hash;
+    /* land as soon as the page is built, and again when every picture and video has loaded */
+    var den = function () { if (!tuCuon) denCho(hash0, true); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(den, 80); });
+    else setTimeout(den, 80);
+    if (document.readyState !== 'complete') addEventListener('load', function () { setTimeout(den, 60); });
+  }
 
   /* ------------------------------------------------------------- menu sheet */
   var sheet = document.querySelector('.sheet');
