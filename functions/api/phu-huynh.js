@@ -34,7 +34,7 @@ export async function onRequestGet({ request, env }) {
     return json(Object.assign({ cho: await docCho(env) }, await docPH(env)));
   }
   const t = await trangThaiPH(env, request);
-  return json({ bat: t.bat, dn: anSdt(t.sdt), ghi: t.ghi, het: t.het });
+  return json({ bat: t.bat, dn: anSdt(t.sdt), ghi: t.ghi, het: t.het, thu: t.quyen === 'thu' });
 }
 
 /* "0912 345 678  Bé An lớp 3" → { s, g }. A line may hold several numbers.
@@ -59,6 +59,15 @@ function docDanhSach(text) {
   return { ds, bo, trung };
 }
 
+/* a 2-hour login for number s; thu: the 60% trial of a registered, not yet listed parent */
+async function vaoDN(env, s, them) {
+  const het = Date.now() + PH_HAN;
+  const ve = await kyDN(env, s, het);
+  return new Response(JSON.stringify(Object.assign({ ok: true, dn: anSdt(s), het }, them)), {
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': cookieDN(ve) }
+  });
+}
+
 export async function onRequestPost({ request, env }) {
   if (!env.TEP) return json({ loi: 'Chưa nối kho lưu.' }, 503);
   let b;
@@ -79,15 +88,13 @@ export async function onRequestPost({ request, env }) {
     const ph = await docPH(env);
     const muc = ph.ds.find((x) => x.s === s);
     if (!muc) {
+      /* registered but not listed yet: the trial */
+      if (await env.TEP.get('ph-cho:' + s)) return vaoDN(env, s, { thu: true });
       await env.TEP.put(khoa, String(sai + 1), { expirationTtl: 900 });
       return json({ loi: 'Số ' + s + ' chưa có trong danh sách phụ huynh của Lino.', chua_co: true, sdt: s }, 403);
     }
-    const het = Date.now() + PH_HAN;
-    const ve = await kyDN(env, s, het);
     await env.TEP.delete(khoa);
-    return new Response(JSON.stringify({ ok: true, dn: anSdt(s), ghi: muc.g || '', het }), {
-      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': cookieDN(ve) }
-    });
+    return vaoDN(env, s, { ghi: muc.g || '' });
   }
 
   /* a parent whose number is not listed yet leaves name + child's school class:
@@ -101,6 +108,8 @@ export async function onRequestPost({ request, env }) {
     if (!lop) return json({ loi: 'Anh chị chọn con đang học lớp mấy ở trường nhé.' }, 400);
     const ph = await docPH(env);
     if (ph.ds.some((x) => x.s === s)) return json({ ok: true, da_co: true });
+    /* already registered: log in again without a second Sheet row */
+    if (await env.TEP.get('ph-cho:' + s)) return vaoDN(env, s, { thu: true, sheet: true });
     const ip = request.headers.get('CF-Connecting-IP') || 'khong-ro';
     const rl = 'rl-dk:' + ip, n = Number(await env.TEP.get(rl)) || 0;
     if (n >= 6) return json({ loi: 'Anh chị đã gửi nhiều lần. Lino sẽ liên hệ sớm, hoặc anh chị nhắn Zalo ' + ZALO + ' nhé.' }, 429);
@@ -119,7 +128,8 @@ export async function onRequestPost({ request, env }) {
         sheet = !!j.ok;
       } catch (e) { sheet = false; }
     }
-    return json({ ok: true, sheet });
+    /* the parent may look at the trial right away */
+    return vaoDN(env, s, { thu: true, sheet });
   }
 
   if (b.viec === 'xoa-cho') {

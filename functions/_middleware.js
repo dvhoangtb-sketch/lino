@@ -1,5 +1,6 @@
 import { lamSach, taoCss, linkFont, trangCua } from '../chinh-sua/tao-css.js';
-import { biKhoaPH } from '../chinh-sua/tep-chung.js';
+import { quyenPH, soMoThu } from '../chinh-sua/tep-chung.js';
+import { docMangJS } from '../chinh-sua/doc-js.js';
 
 /* Lino: writes the owner's saved design (colours, fonts, brightness, moved or
    hidden elements) into each HTML page before it leaves Cloudflare, so a
@@ -10,16 +11,24 @@ export async function onRequest(ctx) {
   var url = new URL(request.url);
   /* the Tài liệu library is for listed parents while the owner has login switched on */
   if (url.pathname === '/data/tai-lieu.js') {
-    var khoa = false;
-    try { khoa = await biKhoaPH(env, request); } catch (e) { khoa = false; }
-    if (khoa) {
-      return new Response('window.LINO_DOCS=[];window.LINO_CAN_DN=true;', {
-        headers: { 'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-store' }
-      });
-    }
+    var quyen = 'mo';
+    try { quyen = await quyenPH(env, request); } catch (e) { quyen = 'mo'; }
+    var JS = { 'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-store' };
+    if (!quyen) return new Response('window.LINO_DOCS=[];window.LINO_CAN_DN=true;', { headers: JS });
     var h0 = new Headers(request.headers);
     h0.delete('If-None-Match'); h0.delete('If-Modified-Since');
     var tl = await ctx.next(new Request(request, { headers: h0 }));
+    if (quyen === 'thu') {
+      /* trial: in each age group the first 60% come whole, the rest only by name */
+      var ds = docMangJS(await tl.text()) || [];
+      var tong = {}, dem = {};
+      ds.forEach(function (d) { tong[d.nhom] = (tong[d.nhom] || 0) + 1; });
+      ds = ds.map(function (d) {
+        dem[d.nhom] = (dem[d.nhom] || 0) + 1;
+        return dem[d.nhom] <= soMoThu(tong[d.nhom]) ? d : { id: d.id, nhom: d.nhom, kynang: d.kynang, ten: d.ten, khoa: true };
+      });
+      return new Response('window.LINO_DOCS=' + JSON.stringify(ds).replace(/</g, '\\u003c') + ';window.LINO_PH_THU=true;', { headers: JS });
+    }
     var r0 = new Response(tl.body, tl);
     r0.headers.set('cache-control', 'no-store');
     return r0;

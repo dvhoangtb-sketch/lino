@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="scrollcraft.css?v=202612012340">
-<link rel="stylesheet" href="site.css?v=202612012340">
+<link rel="stylesheet" href="scrollcraft.css?v=202612020010">
+<link rel="stylesheet" href="site.css?v=202612020010">
 <style>
   body { background: var(--paper); }
   .ql { width: min(100% - 32px, 980px); margin: 0 auto; padding: 22px 0 80px; }
@@ -322,7 +322,7 @@
   </section>
 </div>
 
-<script src="tep-chung.js?v=202612012340"></script>
+<script src="tep-chung.js?v=202612020010"></script>
 <script>
 (function () {
   var L = window.LinoTep;
@@ -987,7 +987,7 @@
   function veCho() {
     var el = $('#ph-cho');
     if (!CHO.length) { el.innerHTML = ''; return; }
-    el.innerHTML = '<div class="ph-cho"><h3>🙋 Phụ huynh xin đăng ký (' + CHO.length + ')</h3><p>Phụ huynh nhập số chưa có trong danh sách rồi để lại tên và lớp của con. Bấm <b>＋ Thêm</b> để đưa vào ô danh sách bên dưới, xong bấm <b>Lưu danh sách</b>.</p>' +
+    el.innerHTML = '<div class="ph-cho"><h3>🙋 Phụ huynh xin đăng ký (' + CHO.length + ')</h3><p>Phụ huynh để lại tên và lớp của con. Họ đang <b>xem thử khoảng 60%</b> tài liệu và bài tập. Khi con đã học trải nghiệm, bấm <b>＋ Thêm</b> để đưa vào ô danh sách bên dưới, xong bấm <b>Lưu danh sách</b> là họ xem được toàn bộ. Bấm <b>Xoá</b> thì họ mất cả phần xem thử.</p>' +
       CHO.map(function (x, i) {
         var d = new Date(x.luc);
         return '<div class="ph-cho__dong"><div><b>' + L.esc(x.ten) + '</b> · ' + L.esc(x.s) + '<br><small>Con học ' + L.esc(x.lop) + ' · gửi lúc ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') + ' ngày ' + d.getDate() + '/' + (d.getMonth() + 1) + '</small></div>' +

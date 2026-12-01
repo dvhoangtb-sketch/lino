@@ -1,5 +1,5 @@
 import { kiemTra } from '../../chinh-sua/xac-thuc.js';
-import { json, doc, ghi, danhSach, sach, ID, SO_LOP, tenLopGoc, gia, ytId, moiId, docVe, biKhoaPH } from '../../chinh-sua/tep-chung.js';
+import { json, doc, ghi, danhSach, sach, ID, SO_LOP, tenLopGoc, gia, ytId, moiId, docVe, quyenPH, soMoThu } from '../../chinh-sua/tep-chung.js';
 
 /* GET  ?k=chung-nhan | bai-tap   the public lists. Paid items the visitor has
         not unlocked come without their video id and with mo: false.
@@ -13,11 +13,15 @@ export async function onRequestGet({ request, env }) {
   if (k === 'bai-tap') {
     let quanLy = false;
     if (request.headers.get('X-Mat-Khau')) quanLy = !(await kiemTra(request, env));
-    /* parent login switched on: only listed parents see the homework */
-    if (!quanLy && await biKhoaPH(env, request)) return json({ can_dn: true, ten: d.ten, lop: {} });
+    /* parent login switched on: listed parents see everything, registered ones a 60% trial */
+    const quyen = quanLy ? 'du' : await quyenPH(env, request);
+    if (!quyen) return json({ can_dn: true, ten: d.ten, lop: {} });
     const mo = quanLy ? null : await docVe(env, request);
     for (let i = 1; i <= SO_LOP; i++) {
-      d.lop[i] = d.lop[i].map((m) => {
+      const moThu = soMoThu(d.lop[i].length);
+      d.lop[i] = d.lop[i].map((m, j) => {
+        /* trial: past the open share only the title and date are sent */
+        if (quyen === 'thu' && j >= moThu) return { id: m.id, ten: m.ten, kieu: m.kieu, duoi: m.duoi, luc: m.luc, khoa_thu: true };
         if (!(m.gia > 0)) return m;
         const x = Object.assign({}, m);
         x.mo = quanLy || mo.has(m.id);
@@ -26,6 +30,7 @@ export async function onRequestGet({ request, env }) {
       });
     }
     if (quanLy) d.yt_an = await docAn(env);
+    if (quyen === 'thu') d.thu = true;
   }
   return json(d);
 }

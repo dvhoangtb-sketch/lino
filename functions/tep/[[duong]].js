@@ -1,4 +1,4 @@
-import { ID, docVe, timMuc, docPH, biKhoaPH } from '../../chinh-sua/tep-chung.js';
+import { ID, docVe, timMuc, docPH, quyenPH, soMoThu } from '../../chinh-sua/tep-chung.js';
 
 /* /tep/<id>/<any-name>          the file (inline for PDF and images)
    /tep/<id>/<name>?tai=1        download
@@ -16,10 +16,16 @@ export async function onRequestGet(ctx) {
   if ((await docPH(env)).bat) {
     let ds = null;
     try { ds = JSON.parse((await env.TEP.get('bai-tap')) || 'null'); } catch (e) { ds = null; }
-    if (ds && ds.lop && timMuc({ lop: ds.lop }, id)) {
+    const o = ds && ds.lop ? timMuc({ lop: ds.lop }, id) : null;
+    if (o) {
       rieng = true;
-      if (await biKhoaPH(env, request)) {
-        return new Response('Bài tập này dành cho phụ huynh học viên Lino. Anh chị vào trang Bài tập về nhà và đăng nhập bằng số điện thoại nhé.', {
+      const quyen = await quyenPH(env, request);
+      /* trial parents: only the open 60% of each class */
+      const thuMo = quyen === 'thu' && ds.lop[o.lop].findIndex((x) => x.id === id) < soMoThu(ds.lop[o.lop].length);
+      if (!quyen || (quyen === 'thu' && !thuMo)) {
+        return new Response(quyen === 'thu'
+          ? 'Bài tập này mở khi con đăng ký học trải nghiệm tại Lino. Anh chị gọi hoặc nhắn Zalo 0789 251 499 nhé.'
+          : 'Bài tập này dành cho phụ huynh học viên Lino. Anh chị vào trang Bài tập về nhà và đăng nhập bằng số điện thoại nhé.', {
           status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }
         });
       }

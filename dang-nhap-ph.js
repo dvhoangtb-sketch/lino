@@ -37,7 +37,7 @@
 
   /* ------------------------------------------------------------ state + timer */
   function capNhat(t) {
-    TT = { bat: !!t.bat, dn: t.dn || '', het: t.het || 0 };
+    TT = { bat: !!t.bat, dn: t.dn || '', het: t.het || 0, thu: !!(t.dn && t.thu) };
     veNutDock();
     clearTimeout(henGio);
     if (TT.dn && TT.het) henGio = setTimeout(hetHan, Math.min(Math.max(TT.het - Date.now(), 0) + 500, 2147483000));
@@ -96,8 +96,8 @@
       gui({ viec: 'dang-nhap', sdt: o.value }).then(function (j) {
         nut.textContent = '✓ Đã đăng nhập';
         dk.hidden = true;
-        hoi = Promise.resolve({ bat: true, dn: j.dn, het: j.het });
-        capNhat({ bat: true, dn: j.dn, het: j.het });
+        hoi = Promise.resolve({ bat: true, dn: j.dn, het: j.het, thu: j.thu });
+        capNhat({ bat: true, dn: j.dn, het: j.het, thu: j.thu });
         if (xong) xong(j);
       }).catch(function (er) {
         nut.disabled = false; nut.textContent = 'Đăng nhập';
@@ -113,9 +113,14 @@
       loiDk.textContent = ''; nutDk.disabled = true; nutDk.textContent = 'Đang gửi…';
       gui({ viec: 'dang-ky', sdt: o.value, ten: ten, lop: lop, web: f.elements.web.value, trang: location.pathname }).then(function (j) {
         if (j.da_co) { dk.hidden = true; f.requestSubmit ? f.requestSubmit() : nut.click(); return; }
+        /* registered: logged in at once to the 60% trial */
+        hoi = Promise.resolve({ bat: true, dn: j.dn, het: j.het, thu: true });
+        capNhat({ bat: true, dn: j.dn, het: j.het, thu: true });
         f.innerHTML = '<span class="ph-hop__o ph-hop__o--xong">✓</span><h2>Lino đã nhận đăng ký</h2>' +
-          '<p>Cảm ơn anh chị <b>' + ten.replace(/[<>&"]/g, '') + '</b>. Trung tâm sẽ kiểm tra và thêm số <b class="notranslate">' + o.value.replace(/[^\d +]/g, '') + '</b> vào danh sách, rồi báo anh chị qua Zalo hoặc điện thoại. Sau đó anh chị bấm <b>Đăng nhập</b> bằng số này là xem được tài liệu.</p>' +
-          '<p class="ph-hop__ghi">Cần gấp? <a href="' + ZALO + '" target="_blank" rel="noopener">Nhắn Zalo cho Lino</a></p>';
+          '<p>Cảm ơn anh chị <b>' + ten.replace(/[<>&"]/g, '') + '</b>. Anh chị đã đăng nhập và <b>xem thử được khoảng 60% tài liệu, bài tập</b> ngay bây giờ.</p>' +
+          '<p class="ph-dk__dau">Để xem toàn bộ, anh chị đăng ký cho con <b>học trải nghiệm tại trung tâm</b>. Khi Lino thêm số của anh chị vào danh sách, mọi tài liệu sẽ tự mở.</p>' +
+          '<div class="ph-hop__nut"><button class="btn" type="button" data-xem>Xem tài liệu ngay</button><a class="btn btn--line" href="/#dang-ky">Đăng ký học trải nghiệm</a></div>';
+        f.querySelector('[data-xem]').onclick = function () { if (xong) xong(j); else location.href = '/tai-lieu'; };
       }).catch(function (er) {
         loiDk.textContent = er.message === 'Failed to fetch' ? 'Mất kết nối mạng, anh chị thử lại.' : er.message;
         nutDk.disabled = false; nutDk.textContent = 'Gửi đăng ký';
@@ -133,6 +138,12 @@
     if (!dn) { el.hidden = true; return; }
     el.hidden = false;
     el.innerHTML = '<span>✓ Phụ huynh đã đăng nhập: <b class="notranslate">' + dn + '</b>' + (TT.het ? ' (đến ' + gio(TT.het) + ')' : '') + '</span><button type="button">Đăng xuất</button>';
+    if (TT.thu) {
+      var b = document.createElement('span'); b.className = 'ph-thu';
+      b.innerHTML = '<span><b>Anh chị đang xem thử khoảng 60%.</b> Đăng ký cho con học trải nghiệm tại Lino để mở toàn bộ tài liệu và bài tập.</span><button class="btn" type="button">Mở toàn bộ</button>';
+      b.querySelector('button').onclick = moiHoc;
+      el.appendChild(b);
+    }
     el.querySelector('button').onclick = dangXuat;
   }
 
@@ -149,14 +160,16 @@
     document.addEventListener('keydown', phim);
     if (TT.dn) {
       noi.innerHTML = '<div class="ph-hop"><span class="ph-hop__o ph-hop__o--xong">' + NGUOI + '</span><h2>Phụ huynh đã đăng nhập</h2>' +
-        '<p>Số điện thoại <b class="notranslate">' + TT.dn + '</b>. Anh chị xem được bài tập và tài liệu đến <b>' + gio(TT.het) + '</b> hôm nay, sau đó đăng nhập lại.</p>' +
-        '<div class="ph-hop__nut"><a class="btn" href="/bai-tap">Xem bài tập về nhà</a><a class="btn btn--line" href="/tai-lieu">Tài liệu</a></div>' +
+        '<p>Số điện thoại <b class="notranslate">' + TT.dn + '</b>. Anh chị xem được ' + (TT.thu ? '<b>khoảng 60%</b> ' : '') + 'bài tập và tài liệu đến <b>' + gio(TT.het) + '</b> hôm nay, sau đó đăng nhập lại.</p>' +
+        (TT.thu ? '<p class="ph-dk__dau">Đang xem thử. Đăng ký cho con <b>học trải nghiệm tại trung tâm</b> để mở toàn bộ tài liệu và bài tập.</p>' : '') +
+        '<div class="ph-hop__nut">' + (TT.thu ? '<a class="btn" href="/#dang-ky">Đăng ký học trải nghiệm</a>' : '') +
+        '<a class="btn' + (TT.thu ? ' btn--line' : '') + '" href="/bai-tap">Xem bài tập về nhà</a><a class="btn btn--line" href="/tai-lieu">Tài liệu</a></div>' +
         '<button class="ph-hop__thoat" type="button">Đăng xuất</button></div>';
       noi.querySelector('.ph-hop__thoat').onclick = dangXuat;
     } else {
       var o = hop(noi, function () {
         if (RIENG) { location.reload(); return; }
-        setTimeout(function () { dong(); mo(); }, 700);
+        dong(); mo();
       });
       setTimeout(function () { o.focus(); }, 60);
     }
@@ -165,12 +178,33 @@
     if (TT.dn) m.querySelector('.btn').focus();
   }
 
+  /* ------------------------------------------------------------ trial: invite to a trial lesson */
+  function moiHoc() {
+    var truoc = document.activeElement;
+    var m = document.createElement('div');
+    m.className = 'ph-mo'; m.setAttribute('data-lenis-prevent', '');
+    m.innerHTML = '<div class="ph-mo__khung" role="dialog" aria-modal="true" aria-label="Mở toàn bộ tài liệu"><button class="ph-mo__dong" type="button" aria-label="Đóng">✕</button>' +
+      '<div class="ph-hop"><span class="ph-hop__o">' + KHOA + '</span><h2>Mở toàn bộ tài liệu và bài tập</h2>' +
+      '<p>Anh chị đang xem thử khoảng 60%. Để xem <b>toàn bộ tài liệu và bài tập</b>, anh chị cần đăng ký cho con <b>học trải nghiệm tại trung tâm Lino</b>.</p>' +
+      '<p class="ph-dk__dau">Sau khi con học trải nghiệm, Lino thêm số điện thoại của anh chị vào danh sách. Lần đăng nhập sau mọi tài liệu sẽ tự mở.</p>' +
+      '<div class="ph-hop__nut"><a class="btn" href="/#dang-ky">Đăng ký học trải nghiệm</a><a class="btn btn--line" href="' + ZALO + '" target="_blank" rel="noopener">Nhắn Zalo cho Lino</a><a class="btn btn--line" href="tel:0789251499">Gọi 0789 251 499</a></div>' +
+      '<button class="ph-hop__thoat" type="button" data-dong>Để sau</button></div></div>';
+    function dong() { document.removeEventListener('keydown', phim); m.remove(); document.documentElement.classList.remove('ph-mo-mo'); if (truoc && truoc.focus) truoc.focus(); }
+    function phim(e) { if (e.key === 'Escape') dong(); }
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('.ph-mo__dong,[data-dong]')) dong(); });
+    document.addEventListener('keydown', phim);
+    document.body.appendChild(m);
+    document.documentElement.classList.add('ph-mo-mo');
+    m.querySelector('.btn').focus();
+  }
+
   /* ------------------------------------------------------------ menu bar button */
   function veNutDock() {
     if (!nutDock) return;
     nutDock.hidden = !TT.bat && !TT.dn;
-    nutDock.classList.toggle('is-vao', !!TT.dn);
-    nutDock.querySelector('span').textContent = TT.dn ? 'Phụ huynh' : 'Đăng nhập';
+    nutDock.classList.toggle('is-vao', !!TT.dn && !TT.thu);
+    nutDock.classList.toggle('is-thu', !!TT.thu);
+    nutDock.querySelector('span').textContent = TT.thu ? 'Xem thử' : TT.dn ? 'Phụ huynh' : 'Đăng nhập';
     nutDock.setAttribute('aria-label', TT.dn ? 'Phụ huynh đã đăng nhập, xem hoặc đăng xuất' : 'Phụ huynh đăng nhập bằng số điện thoại');
   }
   function gan() {
@@ -186,5 +220,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gan); else gan();
 
-  window.LinoPH = { trangThai: trangThai, hop: hop, chip: chip, mo: mo };
+  window.LinoPH = { trangThai: trangThai, hop: hop, chip: chip, mo: mo, moiHoc: moiHoc, laThu: function () { return TT.thu; } };
 })();

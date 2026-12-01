@@ -22,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Noto+Sans+JP:wght@500;700&family=Noto+Serif:ital,wght@1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="scrollcraft.css?v=202612012340">
-<link rel="stylesheet" href="site.css?v=202612012340">
+<link rel="stylesheet" href="scrollcraft.css?v=202612020010">
+<link rel="stylesheet" href="site.css?v=202612020010">
 <script>document.documentElement.classList.add('js');</script>
 <style>
   body { background: var(--paper); }
@@ -212,15 +212,15 @@
   </section>
 </main>
 
-<script src="chinh-sua/ap-dung.js?v=202612012340"></script>
-<script src="trang-tri.js?v=202612012340"></script>
-<script src="dang-nhap-ph.js?v=202612012340"></script>
-<script src="data/tai-lieu.js?v=202612012340"></script>
-<script src="data/cau-hinh.js?v=202612012340"></script>
+<script src="chinh-sua/ap-dung.js?v=202612020010"></script>
+<script src="trang-tri.js?v=202612020010"></script>
+<script src="dang-nhap-ph.js?v=202612020010"></script>
+<script src="data/tai-lieu.js?v=202612020010"></script>
+<script src="data/cau-hinh.js?v=202612020010"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="scrollcraft.js?v=202612012340"></script>
-<script src="site.js?v=202612012340"></script>
-<script src="thanh-cong-cu.js?v=202612012340"></script>
+<script src="scrollcraft.js?v=202612020010"></script>
+<script src="site.js?v=202612020010"></script>
+<script src="thanh-cong-cu.js?v=202612020010"></script>
 <script>
 ScrollCraft.mount(document.body);
 /* parent login: while the owner has it on, the library comes only after a listed phone number */
@@ -261,7 +261,18 @@ ScrollCraft.mount(document.body);
     var a = document.createElement('article');
     a.className = 'doc'; a.id = d.id;
     a.style.setProperty('--vt', 'doc-' + i);
-    a._hay = fold([d.ten, d.muctieu, d.vidu, d.kynang, AGE[d.nhom], (d.onha || []).join(' ')].join(' '));
+    a._hay = fold([d.ten, d.muctieu || '', d.vidu || '', d.kynang, AGE[d.nhom], (d.onha || []).join(' ')].join(' '));
+    /* trial parents: past the open 60% of each age group only the name shows */
+    if (d.khoa) {
+      a._d = d;
+      a.classList.add('doc--thu');
+      a.innerHTML = '<button class="doc__head" type="button" data-thu>' +
+        '<span class="tags"><span class="tag">' + AGE[d.nhom] + '</span><span class="tag tag--k">' + esc(d.kynang) + '</span><span class="tag tag--thu">🔒 Học trải nghiệm để mở</span></span>' +
+        '<span class="doc__t">' + esc(d.ten) + '</span><span class="doc__i doc__i--khoa">🔒</span></button>';
+      a.querySelector('[data-thu]').addEventListener('click', function () { if (window.LinoPH) window.LinoPH.moiHoc(); });
+      grid.appendChild(a);
+      return;
+    }
     a._d = d;
     var listen = (d.nghe && d.nghe.length) ? '<div class="listen">' + d.nghe.map(function (w) {
       return '<button type="button" data-speak="' + esc(w) + '">' + SPEAK + '<span lang="en">' + esc(w.length > 34 ? 'Nghe câu mẫu' : w) + '</span></button>'; }).join('') + '</div>' : '';

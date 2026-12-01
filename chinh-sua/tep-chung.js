@@ -222,17 +222,27 @@ async function sdtTuCookie(env, request) {
     return null;
   }
 }
-/* { bat, sdt, ghi, het }: sdt is the logged-in parent's number ('' when not), het when the login ends */
+/* { bat, sdt, ghi, het, quyen }: sdt is the logged-in parent's number ('' when not), het when the login ends.
+   quyen: 'du'  number is on the owner's list: everything
+          'thu' number is not on the list but the parent registered (KV "ph-cho:<number>"): a 60% trial
+          ''    not logged in */
 export async function trangThaiPH(env, request, ph) {
   ph = ph || await docPH(env);
   const v = await sdtTuCookie(env, request);
-  const muc = v ? ph.ds.find((x) => x.s === v.p) : null;
-  return { bat: ph.bat, sdt: muc ? v.p : '', ghi: muc ? muc.g || '' : '', het: muc ? v.e : 0 };
+  if (!v) return { bat: ph.bat, sdt: '', ghi: '', het: 0, quyen: '' };
+  const muc = ph.ds.find((x) => x.s === v.p);
+  if (muc) return { bat: ph.bat, sdt: v.p, ghi: muc.g || '', het: v.e, quyen: 'du' };
+  if (await env.TEP.get('ph-cho:' + v.p)) return { bat: ph.bat, sdt: v.p, ghi: '', het: v.e, quyen: 'thu' };
+  return { bat: ph.bat, sdt: '', ghi: '', het: 0, quyen: '' };
 }
-/* true when this request may not see homework / the library */
-export async function biKhoaPH(env, request) {
-  if (!env.TEP) return false;
+/* what this request may see of homework / the library:
+   'mo' login switched off, 'du' everything, 'thu' the 60% trial, '' nothing */
+export async function quyenPH(env, request) {
+  if (!env.TEP) return 'mo';
   const ph = await docPH(env);
-  if (!ph.bat) return false;
-  return !(await trangThaiPH(env, request, ph)).sdt;
+  if (!ph.bat) return 'mo';
+  return (await trangThaiPH(env, request, ph)).quyen;
 }
+/* the trial share: in each list (a class, an age group) the first 60% stay open */
+export const PH_THU = 0.6;
+export function soMoThu(n) { return n <= 1 ? n : Math.max(1, Math.round(n * PH_THU)); }

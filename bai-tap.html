@@ -21,8 +21,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Noto+Serif:ital,wght@1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="scrollcraft.css?v=202612012340">
-<link rel="stylesheet" href="site.css?v=202612012340">
+<link rel="stylesheet" href="scrollcraft.css?v=202612020010">
+<link rel="stylesheet" href="site.css?v=202612020010">
 <script>document.documentElement.classList.add('js');</script>
 <style>
   body { background: var(--paper); }
@@ -195,16 +195,16 @@
   </section>
 </main>
 
-<script src="chinh-sua/ap-dung.js?v=202612012340"></script>
-<script src="trang-tri.js?v=202612012340"></script>
-<script src="tep-chung.js?v=202612012340"></script>
-<script src="dang-nhap-ph.js?v=202612012340"></script>
-<script src="mua.js?v=202612012340"></script>
-<script src="data/cau-hinh.js?v=202612012340"></script>
+<script src="chinh-sua/ap-dung.js?v=202612020010"></script>
+<script src="trang-tri.js?v=202612020010"></script>
+<script src="tep-chung.js?v=202612020010"></script>
+<script src="dang-nhap-ph.js?v=202612020010"></script>
+<script src="mua.js?v=202612020010"></script>
+<script src="data/cau-hinh.js?v=202612020010"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="scrollcraft.js?v=202612012340"></script>
-<script src="site.js?v=202612012340"></script>
-<script src="thanh-cong-cu.js?v=202612012340"></script>
+<script src="scrollcraft.js?v=202612020010"></script>
+<script src="site.js?v=202612020010"></script>
+<script src="thanh-cong-cu.js?v=202612020010"></script>
 <script>
 ScrollCraft.mount(document.body);
 (function () {
@@ -217,6 +217,14 @@ ScrollCraft.mount(document.body);
   var KHOA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>';
 
   function bai(m, anh) {
+    /* trial parents: past the open 60% only the title shows */
+    if (m.khoa_thu) {
+      return '<article class="bai bai--thu"><button class="bai__hinh is-khoa" type="button" data-thu aria-label="Mở ' + L.esc(m.ten) + '">' +
+        (m.kieu === 'video' ? VIDEO : L.bieuTuong(m)) + '<span class="bai__o">' + KHOA_ICON + '</span></button>' +
+        '<div><span class="bai__ngay"><span class="bai__phi">' + KHOA_ICON + 'Học trải nghiệm để mở</span>Giao ngày ' + L.ngay(m.luc) + ' · ' + L.nhan(m) + '</span>' +
+        '<b>' + L.esc(m.ten) + '</b></div>' +
+        '<div class="bai__nut"><button class="btn btn--mua" type="button" data-thu>' + KHOA_ICON + 'Xem bài này</button></div></article>';
+    }
     var khoa = m.gia > 0 && !m.mo, cho = khoa && M.choCua(m.id);
     var hinh;
     if (m.kieu === 'video') hinh = m.yt ? '<img src="https://i.ytimg.com/vi/' + m.yt + '/mqdefault.jpg" alt="" loading="lazy">' : VIDEO;
@@ -250,13 +258,14 @@ ScrollCraft.mount(document.body);
       var n = (D.lop[i + 1] || []).filter(function (m) { return L.moi(m.luc); }).length;
       return '<button type="button" data-l="' + (i + 1) + '" aria-pressed="' + (chon === i + 1) + '">' + L.esc(t) + (n ? '<i title="Bài mới trong tuần">' + n + '</i>' : '') + '</button>';
     }).join('');
-    var anh = ds.filter(function (m) { return m.kieu === 'anh' && !(m.gia > 0 && !m.mo); });
+    var anh = ds.filter(function (m) { return m.kieu === 'anh' && !m.khoa_thu && !(m.gia > 0 && !m.mo); });
     var coPhi = ds.some(function (m) { return m.gia > 0; });
     el.innerHTML = '<div class="bt__dau"><h2>Bài tập ' + L.esc(ten[chon - 1]) + '</h2><span>' + (ds.length ? ds.length + ' bài' : '') + '</span></div>' +
       (ds.length ? '<div class="bt__ds">' + ds.map(function (m) { return bai(m, anh); }).join('') + '</div>'
       : '<div class="trong"><b>' + L.esc(ten[chon - 1]) + ' chưa có bài tập mới.</b>Trong lúc chờ, con ôn lại bài trong mục <a href="/tai-lieu">Tài liệu</a> hoặc xem <a href="/video-hoc">Video học</a> nhé.</div>') +
       (coPhi ? '<p class="bt__mua">Đã mua trên điện thoại khác? <button type="button" data-khoi-phuc>Mở lại bài đã mua</button></p>' : '');
     el.onclick = function (e) {
+      if (e.target.closest('[data-thu]') && window.LinoPH) return window.LinoPH.moiHoc();
       var b = e.target.closest('[data-anh]'); if (b) return L.xemAnh(anh, +b.getAttribute('data-anh'));
       b = e.target.closest('[data-video]');
       if (b) { var v = tim(b.getAttribute('data-video')); if (v && v.yt) L.xemVideo(v.yt, v.ten); return; }

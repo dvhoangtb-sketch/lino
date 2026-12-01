@@ -486,3 +486,17 @@ html.ph-mo-mo { overflow: hidden; }
 .ph-dk select:focus-visible, .ph-hop .ph-dk input:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--red); }
 .ph-dk .btn { margin-top: 2px; }
 .ph-dk .ph-hop__loi { margin-top: 0 !important; text-align: center; }
+
+/* 60% trial for registered parents */
+.dock__ph.is-thu { background: #FFF2D6; color: #8A5300; }
+.dock__ph.is-thu i { display: block; background: #F5A400; }
+.ph-dn .ph-thu { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 6px; padding: 12px 14px; border-radius: 16px;
+  background: #FFF2D6; color: #6B4600; font-weight: 500; line-height: 1.45; }
+.ph-dn .ph-thu > span { flex: 1 1 260px; }
+.ph-dn .ph-thu .btn { min-height: 42px; padding: 0 18px; font-size: 0.92rem; color: #fff; text-decoration: none; }
+.bai--thu { box-shadow: 0 1px 2px hsl(352 55% 18% / 0.06), inset 0 0 0 1.5px #F4D7A4; }
+.bai--thu .bai__hinh { opacity: 0.7; }
+.doc--thu .doc__head { cursor: pointer; }
+.doc--thu .doc__t { opacity: 0.75; }
+.tag--thu { background: #FFF2D6 !important; color: #8A5300 !important; }
+.doc__i--khoa { font-size: 1rem; }
