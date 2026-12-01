@@ -1,5 +1,5 @@
 import { kiemTra } from '../../chinh-sua/xac-thuc.js';
-import { json, sach, chuanSdt, anSdt, docPH, kyDN, cookieDN, trangThaiPH, PH_TOI_DA } from '../../chinh-sua/tep-chung.js';
+import { json, sach, chuanSdt, tachSo, anSdt, docPH, kyDN, cookieDN, trangThaiPH, PH_TOI_DA } from '../../chinh-sua/tep-chung.js';
 
 /* Parent login by phone number (see tep-chung.js).
    GET                       { bat, dn: '0912 *** 678' | '' }   for the pages
@@ -14,26 +14,32 @@ export async function onRequestGet({ request, env }) {
   if (request.headers.get('X-Mat-Khau')) {
     const loi = await kiemTra(request, env);
     if (loi) return loi;
-    return json(await docPH(env, true));
+    return json(await docPH(env));
   }
   const t = await trangThaiPH(env, request);
   return json({ bat: t.bat, dn: anSdt(t.sdt), ghi: t.ghi });
 }
 
-/* "0912 345 678  Bé An lớp 3" → { s, g }; lines without a valid number are returned as bo */
+/* "0912 345 678  Bé An lớp 3" → { s, g }. A line may hold several numbers.
+   bo: lines (with their line number) that had a number-like part that is not a
+   valid mobile, or no number at all; trung: numbers already listed above. */
 function docDanhSach(text) {
-  const ds = [], bo = [], da = new Set();
-  String(text || '').split(/\r?\n/).forEach((dong) => {
-    const d = dong.replace(/\t/g, ' ').trim();
+  const ds = [], bo = [], trung = [], da = new Map();
+  String(text || '').split(/\r?\n/).forEach((dong, n) => {
+    const d = dong.trim();
     if (!d) return;
-    const m = d.match(/(?<!\d)((?:\+?84|0)?[\s.\-]?[35789](?:[\s.\-]?\d){8})(?!\d)/);
-    const s = m ? chuanSdt(m[1]) : '';
-    if (!s) { bo.push(d.slice(0, 80)); return; }
-    if (da.has(s)) return;
-    da.add(s);
-    ds.push({ s, g: sach(d.replace(m[1], ' ').replace(/^[\s,;:\-–|]+|[\s,;:\-–|]+$/g, ''), 80) });
+    const { so, sai } = tachSo(d);
+    if (!so.length || sai.length) bo.push({ dong: n + 1, text: d.replace(/\t/g, ' ').slice(0, 80) });
+    let g = d;
+    so.forEach((x) => { g = g.replace(x.goc, ' '); });
+    g = sach(g.replace(/\t/g, ' ').replace(/^[\s,;:\-–|/]+|[\s,;:\-–|/]+$/g, ''), 80);
+    so.forEach((x) => {
+      if (da.has(x.s)) { trung.push({ dong: n + 1, s: x.s, dau: da.get(x.s) }); return; }
+      da.set(x.s, n + 1);
+      ds.push({ s: x.s, g });
+    });
   });
-  return { ds, bo };
+  return { ds, bo, trung };
 }
 
 export async function onRequestPost({ request, env }) {
@@ -53,7 +59,7 @@ export async function onRequestPost({ request, env }) {
     if (sai >= 10) return json({ loi: 'Anh chị nhập sai nhiều lần. Vui lòng đợi 15 phút rồi thử lại, hoặc nhắn Zalo ' + ZALO + ' để Lino hỗ trợ.' }, 429);
     const s = chuanSdt(b.sdt);
     if (!s) return json({ loi: 'Số điện thoại chưa đúng. Anh chị nhập đủ 10 số, ví dụ 0912 345 678.' }, 400);
-    const ph = await docPH(env, true);
+    const ph = await docPH(env);
     const muc = ph.ds.find((x) => x.s === s);
     if (!muc) {
       await env.TEP.put(khoa, String(sai + 1), { expirationTtl: 900 });
@@ -68,11 +74,11 @@ export async function onRequestPost({ request, env }) {
   if (b.viec === 'luu') {
     const loi = await kiemTra(request, env);
     if (loi) return loi;
-    const { ds, bo } = docDanhSach(b.ds);
+    const { ds, bo, trung } = docDanhSach(b.ds);
     if (ds.length > PH_TOI_DA) return json({ loi: 'Danh sách tối đa ' + PH_TOI_DA + ' số.' }, 400);
     const d = { bat: !!b.bat && ds.length > 0, ds, luc: Date.now() };
     await env.TEP.put('phu-huynh', JSON.stringify(d));
-    return json(Object.assign({ bo }, d));
+    return json(Object.assign({ bo, trung }, d));
   }
 
   return json({ loi: 'Không có việc này.' }, 400);

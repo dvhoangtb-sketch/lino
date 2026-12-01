@@ -155,11 +155,40 @@ export function timMuc(d, id) {
    signed cookie "lino_ph" (same key as lino_ve). Every check also looks the
    number up again, so taking a number off the list logs that parent out. */
 export const PH_TOI_DA = 3000;
+/* old 11-digit mobile prefixes, renumbered in 2018 */
+const SO_CU = { '0162': '032', '0163': '033', '0164': '034', '0165': '035', '0166': '036', '0167': '037', '0168': '038', '0169': '039',
+  '0120': '070', '0121': '079', '0122': '077', '0126': '076', '0128': '078', '0123': '083', '0124': '084', '0125': '085', '0127': '081', '0129': '082',
+  '0186': '056', '0188': '058', '0199': '059' };
 export function chuanSdt(v) {
   let s = String(v == null ? '' : v).replace(/\D/g, '');
-  if (s.indexOf('84') === 0 && s.length === 11) s = '0' + s.slice(2);
-  if (s.length === 9 && s[0] !== '0') s = '0' + s; /* Excel drops the leading 0 */
+  if (s.indexOf('84') === 0 && (s.length === 11 || s.length === 12)) s = '0' + s.slice(2);
+  if ((s.length === 9 && s[0] !== '0') || (s.length === 10 && s[0] === '1')) s = '0' + s; /* Excel drops the leading 0 */
+  if (s.length === 11 && SO_CU[s.slice(0, 4)]) s = SO_CU[s.slice(0, 4)] + s.slice(4);
   return /^0[35789]\d{8}$/.test(s) ? s : '';
+}
+/* every phone number in one line of the owner's list (a line may hold the
+   father's and the mother's numbers). sai: digit groups that look like a
+   phone number but are not one (too short, too long, landline...). */
+export function tachSo(dong) {
+  const so = [], sai = [];
+  (String(dong || '').match(/\+?\d+(?:[ .\-]\d+)*/g) || []).forEach((run) => {
+    const p = run.split(/([ .\-])/); /* groups at even places, separators between */
+    const g = p.filter((x, k) => k % 2 === 0);
+    let i = 0, thua = [];
+    const xa = () => { if (thua.join('').replace(/\D/g, '').length >= 7) sai.push(thua.join(' ')); thua = []; };
+    while (i < g.length) {
+      let d = '', ok = '', j = i;
+      for (; j < g.length; j++) {
+        d += g[j].replace(/\D/g, '');
+        if (d.length > 12) break;
+        if (d.length >= 9) { ok = chuanSdt(d); if (ok) break; }
+      }
+      if (ok) { xa(); so.push({ s: ok, goc: p.slice(2 * i, 2 * j + 1).join('') }); i = j + 1; }
+      else { thua.push(g[i]); i++; }
+    }
+    xa();
+  });
+  return { so, sai };
 }
 export function anSdt(s) { return s ? s.slice(0, 4) + ' *** ' + s.slice(-3) : ''; }
 export async function docPH(env) {

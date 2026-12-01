@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="scrollcraft.css?v=202612011200">
-<link rel="stylesheet" href="site.css?v=202612011200">
+<link rel="stylesheet" href="scrollcraft.css?v=202612011600">
+<link rel="stylesheet" href="site.css?v=202612011600">
 <style>
   body { background: var(--paper); }
   .ql { width: min(100% - 32px, 980px); margin: 0 auto; padding: 22px 0 80px; }
@@ -38,6 +38,8 @@
   #ph-ds { min-height: 260px; font: 500 1rem/1.6 ui-monospace, Consolas, monospace; }
   .ph-dem { margin-top: 8px; color: var(--sc-ink-soft); font-size: 0.9rem; }
   .ph-bo { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #FDECEC; color: #8A1C1C; font-size: 0.88rem; line-height: 1.5; }
+  .ph-bo--trung { background: #FFF6E5; color: #6B4600; }
+  .ph-dem b { color: var(--sc-ink); }
 
   .lop { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
   .lop button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; cursor: pointer; background: var(--paper); font: 700 0.95rem/1 var(--sc-font-text); color: var(--sc-ink);
@@ -295,7 +297,7 @@
   <section class="o" id="o-ph" hidden>
     <h2>Phụ huynh được đăng nhập</h2>
     <div class="huong"><b>Cách dùng:</b><ol>
-      <li>Dán danh sách số điện thoại vào ô bên dưới, <b>mỗi dòng một phụ huynh</b>. Sau số có thể ghi thêm tên con, lớp (chỉ anh thấy). Chép thẳng hai cột từ Excel cũng được, số bị mất số 0 ở đầu web tự thêm lại.</li>
+      <li>Dán danh sách số điện thoại vào ô bên dưới, <b>mỗi dòng một phụ huynh</b>. Sau số có thể ghi thêm tên con, lớp (chỉ anh thấy). Chép thẳng hai cột từ Excel cũng được. Một dòng có cả số bố và số mẹ thì web lấy cả hai; số bị mất số 0 ở đầu hoặc số cũ 11 số (0168…, 0123…) web tự đổi đúng.</li>
       <li>Đánh dấu ô <b>Bật đăng nhập</b> rồi bấm <b>Lưu danh sách</b>.</li>
       <li>Từ lúc đó, trang <a href="/bai-tap" target="_blank" rel="noopener">Bài tập về nhà</a> và <a href="/tai-lieu" target="_blank" rel="noopener">Tài liệu</a> hỏi số điện thoại. Số có trong danh sách thì xem được (máy đó nhớ đăng nhập 6 tháng). Xoá số khỏi danh sách là phụ huynh đó không xem được nữa.</li>
     </ol></div>
@@ -313,7 +315,7 @@
   </section>
 </div>
 
-<script src="tep-chung.js?v=202612011200"></script>
+<script src="tep-chung.js?v=202612011600"></script>
 <script>
 (function () {
   var L = window.LinoTep;
@@ -914,40 +916,80 @@
   });
 
   /* ---------------------------------------------------------- parents' phone list */
+  /* same rules as the server (chinh-sua/tep-chung.js chuanSdt, tachSo) */
+  var SO_CU = { '0162': '032', '0163': '033', '0164': '034', '0165': '035', '0166': '036', '0167': '037', '0168': '038', '0169': '039',
+    '0120': '070', '0121': '079', '0122': '077', '0126': '076', '0128': '078', '0123': '083', '0124': '084', '0125': '085', '0127': '081', '0129': '082',
+    '0186': '056', '0188': '058', '0199': '059' };
   function chuan(v) {
     var s = String(v || '').replace(/\D/g, '');
-    if (s.indexOf('84') === 0 && s.length === 11) s = '0' + s.slice(2);
-    if (s.length === 9 && s[0] !== '0') s = '0' + s;
+    if (s.indexOf('84') === 0 && (s.length === 11 || s.length === 12)) s = '0' + s.slice(2);
+    if ((s.length === 9 && s[0] !== '0') || (s.length === 10 && s[0] === '1')) s = '0' + s;
+    if (s.length === 11 && SO_CU[s.slice(0, 4)]) s = SO_CU[s.slice(0, 4)] + s.slice(4);
     return /^0[35789]\d{8}$/.test(s) ? s : '';
   }
-  var SO = /(?<!\d)((?:\+?84|0)?[\s.\-]?[35789](?:[\s.\-]?\d){8})(?!\d)/;
-  function demPH() {
-    var hop = 0, sai = 0, da = {};
-    $('#ph-ds').value.split(/\r?\n/).forEach(function (d) {
-      if (!d.trim()) return;
-      var m = d.match(SO), s = m ? chuan(m[1]) : '';
-      if (!s) sai++; else if (!da[s]) { da[s] = 1; hop++; }
+  function tachSo(dong) {
+    var so = [], sai = [];
+    (String(dong || '').match(/\+?\d+(?:[ .\-]\d+)*/g) || []).forEach(function (run) {
+      var p = run.split(/([ .\-])/), g = p.filter(function (x, k) { return k % 2 === 0; }), i = 0, thua = [];
+      function xa() { if (thua.join('').replace(/\D/g, '').length >= 7) sai.push(thua.join(' ')); thua = []; }
+      while (i < g.length) {
+        var d = '', ok = '', j = i;
+        for (; j < g.length; j++) {
+          d += g[j].replace(/\D/g, '');
+          if (d.length > 12) break;
+          if (d.length >= 9) { ok = chuan(d); if (ok) break; }
+        }
+        if (ok) { xa(); so.push({ s: ok, goc: p.slice(2 * i, 2 * j + 1).join('') }); i = j + 1; }
+        else { thua.push(g[i]); i++; }
+      }
+      xa();
     });
-    $('#ph-dem').textContent = hop + ' số điện thoại hợp lệ' + (sai ? ' · ' + sai + ' dòng không có số đúng (sẽ bỏ qua)' : '');
+    return { so: so, sai: sai };
   }
+  /* what will happen to every line: kept, duplicate, or not a phone number */
+  function phanTich(text) {
+    var giu = 0, tim = 0, trung = [], sai = [], da = {};
+    String(text || '').split(/\r?\n/).forEach(function (dong, n) {
+      if (!dong.trim()) return;
+      var r = tachSo(dong);
+      tim += r.so.length;
+      if (!r.so.length) sai.push({ dong: n + 1, text: dong.trim(), ly: r.sai.length ? 'số không đúng (thiếu/thừa chữ số hoặc số máy bàn)' : 'không có số điện thoại' });
+      else if (r.sai.length) sai.push({ dong: n + 1, text: dong.trim(), ly: 'có thêm phần số không đúng: ' + r.sai.join(', ') });
+      r.so.forEach(function (x) {
+        if (da[x.s]) trung.push({ dong: n + 1, s: x.s, dau: da[x.s] });
+        else { da[x.s] = n + 1; giu++; }
+      });
+    });
+    return { giu: giu, tim: tim, trung: trung, sai: sai };
+  }
+  function veBaoCao(r, daLuu) {
+    $('#ph-dem').innerHTML = 'Tìm thấy <b>' + r.tim + '</b> số điện thoại → <b>' + r.giu + '</b> số khác nhau ' + (daLuu ? 'đã lưu' : 'sẽ được lưu') +
+      (r.trung.length ? ' · ' + r.trung.length + ' số trùng' : '') + (r.sai.length ? ' · ' + r.sai.length + ' dòng có lỗi' : '');
+    var h = '';
+    if (r.trung.length) h += '<p class="ph-bo ph-bo--trung"><b>Số bị trùng (chỉ lưu một lần, không mất gì):</b><br>' + r.trung.map(function (t) {
+      return 'Dòng ' + t.dong + ': ' + L.esc(t.s) + ' đã có ở dòng ' + t.dau; }).join('<br>') + '</p>';
+    if (r.sai.length) h += '<p class="ph-bo"><b>Dòng có lỗi, anh kiểm tra lại số:</b><br>' + r.sai.map(function (t) {
+      return 'Dòng ' + t.dong + ': “' + L.esc(t.text.replace(/\t/g, ' ').slice(0, 60)) + '” — ' + L.esc(t.ly); }).join('<br>') + '</p>';
+    $('#ph-bo').innerHTML = h;
+  }
+  function demPH() { veBaoCao(phanTich($('#ph-ds').value), false); }
   function veBat() { $('#ph-bat-o').classList.toggle('is-bat', $('#ph-bat').checked); }
-  function vePH(d) {
+  function vePH(d, baoCao) {
     $('#ph-bat').checked = !!d.bat; veBat();
     $('#ph-ds').value = (d.ds || []).map(function (x) { return x.s + (x.g ? '  ' + x.g : ''); }).join('\n');
-    demPH();
+    if (baoCao) veBaoCao(baoCao, true); else demPH();
   }
   function layPH() {
     $('#ph-bo').innerHTML = '';
-    api('/api/phu-huynh').then(vePH).catch(function (er) { bao(er.message); });
+    api('/api/phu-huynh').then(function (d) { vePH(d); }).catch(function (er) { bao(er.message); });
   }
   $('#ph-ds').addEventListener('input', demPH);
   $('#ph-bat').addEventListener('change', veBat);
   $('#ph-tai-lai').addEventListener('click', layPH);
   $('#ph-luu').addEventListener('click', function () {
-    var bat = $('#ph-bat').checked;
+    var bat = $('#ph-bat').checked, baoCao = phanTich($('#ph-ds').value);
     api('/api/phu-huynh', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ viec: 'luu', ds: $('#ph-ds').value, bat: bat }) }).then(function (d) {
-      vePH(d);
-      $('#ph-bo').innerHTML = d.bo && d.bo.length ? '<p class="ph-bo"><b>Các dòng này không có số điện thoại đúng nên chưa lưu:</b><br>' + d.bo.map(L.esc).join('<br>') + '</p>' : '';
+      vePH(d, baoCao);
       if (bat && !d.bat) bao('Danh sách đang trống nên chưa bật đăng nhập.', 5000);
       else bao(d.bat ? 'Đã lưu ' + d.ds.length + ' số. Bài tập và Tài liệu giờ cần đăng nhập (khoảng 1 phút là áp dụng).' : 'Đã lưu ' + d.ds.length + ' số. Đăng nhập đang tắt, ai cũng xem được.', 6000);
     }).catch(function (er) { bao(er.message, 5000); });
