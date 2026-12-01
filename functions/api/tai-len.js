@@ -1,5 +1,5 @@
 import { kiemTra } from '../../chinh-sua/xac-thuc.js';
-import { json, doc, ghi, danhSach, sach, nhanDang, moiId, TOI_DA, gia } from '../../chinh-sua/tep-chung.js';
+import { json, doc, ghi, danhSach, sach, nhanDang, moiId, TOI_DA, gia, timMuc } from '../../chinh-sua/tep-chung.js';
 
 /* POST multipart (password): k, lop (homework), ten, ghi, w, h, file, nho */
 export async function onRequestPost({ request, env }) {
@@ -10,6 +10,25 @@ export async function onRequestPost({ request, env }) {
 
   let f;
   try { f = await request.formData(); } catch (e) { return json({ loi: 'Dữ liệu không đúng.' }, 400); }
+  /* the trial copy of an uploaded PDF or photo, made in the owner's browser */
+  const thuId = String(f.get('thu_cho') || '');
+  if (thuId) {
+    const d = await doc(env, 'bai-tap');
+    const o = timMuc(d, thuId);
+    if (!o || (o.m.kieu !== 'pdf' && o.m.kieu !== 'anh')) return json({ loi: 'Không tìm thấy bài này.' }, 404);
+    const t = f.get('file');
+    if (!t || typeof t === 'string' || t.size > TOI_DA) return json({ loi: 'Bản xem thử không đúng.' }, 400);
+    const tb = await t.arrayBuffer();
+    const tl = nhanDang(tb, t.name);
+    if (!tl || (tl.kieu !== 'pdf' && tl.kieu !== 'anh')) return json({ loi: 'Bản xem thử không đúng.' }, 415);
+    await env.TEP.put('thu:' + thuId, tb, { metadata: { mime: tl.mime, ten: o.m.tep || thuId } });
+    o.m.thu = 1;
+    const n = Math.round(Number(f.get('trang')));
+    if (n > 0 && n < 1000) o.m.trang = n;
+    await ghi(env, 'bai-tap', d);
+    return json({ ok: true });
+  }
+
   const k = f.get('k');
   if (k !== 'chung-nhan' && k !== 'bai-tap' && k !== 'trang-tri') return json({ loi: 'Không có mục này.' }, 400);
   const tep = f.get('file');

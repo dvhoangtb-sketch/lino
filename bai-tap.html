@@ -21,8 +21,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Noto+Serif:ital,wght@1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="scrollcraft.css?v=202612020010">
-<link rel="stylesheet" href="site.css?v=202612020010">
+<link rel="stylesheet" href="scrollcraft.css?v=202612020045">
+<link rel="stylesheet" href="site.css?v=202612020045">
 <script>document.documentElement.classList.add('js');</script>
 <style>
   body { background: var(--paper); }
@@ -195,16 +195,16 @@
   </section>
 </main>
 
-<script src="chinh-sua/ap-dung.js?v=202612020010"></script>
-<script src="trang-tri.js?v=202612020010"></script>
-<script src="tep-chung.js?v=202612020010"></script>
-<script src="dang-nhap-ph.js?v=202612020010"></script>
-<script src="mua.js?v=202612020010"></script>
-<script src="data/cau-hinh.js?v=202612020010"></script>
+<script src="chinh-sua/ap-dung.js?v=202612020045"></script>
+<script src="trang-tri.js?v=202612020045"></script>
+<script src="tep-chung.js?v=202612020045"></script>
+<script src="dang-nhap-ph.js?v=202612020045"></script>
+<script src="mua.js?v=202612020045"></script>
+<script src="data/cau-hinh.js?v=202612020045"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="scrollcraft.js?v=202612020010"></script>
-<script src="site.js?v=202612020010"></script>
-<script src="thanh-cong-cu.js?v=202612020010"></script>
+<script src="scrollcraft.js?v=202612020045"></script>
+<script src="site.js?v=202612020045"></script>
+<script src="thanh-cong-cu.js?v=202612020045"></script>
 <script>
 ScrollCraft.mount(document.body);
 (function () {
@@ -217,12 +217,12 @@ ScrollCraft.mount(document.body);
   var KHOA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>';
 
   function bai(m, anh) {
-    /* trial parents: past the open 60% only the title shows */
+    /* trial parents: links and Word/Excel/PowerPoint files show only their title */
     if (m.khoa_thu) {
       return '<article class="bai bai--thu"><button class="bai__hinh is-khoa" type="button" data-thu aria-label="Mở ' + L.esc(m.ten) + '">' +
         (m.kieu === 'video' ? VIDEO : L.bieuTuong(m)) + '<span class="bai__o">' + KHOA_ICON + '</span></button>' +
         '<div><span class="bai__ngay"><span class="bai__phi">' + KHOA_ICON + 'Học trải nghiệm để mở</span>Giao ngày ' + L.ngay(m.luc) + ' · ' + L.nhan(m) + '</span>' +
-        '<b>' + L.esc(m.ten) + '</b></div>' +
+        '<b>' + L.esc(m.ten) + '</b>' + (m.ghi ? '<p>' + L.esc(m.ghi) + '</p>' : '') + '</div>' +
         '<div class="bai__nut"><button class="btn btn--mua" type="button" data-thu>' + KHOA_ICON + 'Xem bài này</button></div></article>';
     }
     var khoa = m.gia > 0 && !m.mo, cho = khoa && M.choCua(m.id);
@@ -237,15 +237,21 @@ ScrollCraft.mount(document.body);
     } else if (m.kieu === 'video') {
       nut = '<button class="btn" type="button" data-video="' + m.id + '">▶ Xem video</button>';
       mo = '<button class="bai__hinh" type="button" data-video="' + m.id + '" aria-label="Xem video ' + L.esc(m.ten) + '">' + hinh + '</button>';
+    } else if (m.kieu === 'link') {
+      nut = '<a class="btn" href="' + L.esc(m.url) + '" target="_blank" rel="noopener">Mở bài tập ↗</a>';
+      mo = '<a class="bai__hinh" href="' + L.esc(m.url) + '" target="_blank" rel="noopener" aria-label="Mở ' + L.esc(m.ten) + '">' + hinh + '</a>';
     } else {
       var xem = m.kieu === 'anh' ? '<button class="btn" type="button" data-anh="' + anh.indexOf(m) + '">Xem ảnh</button>'
         : m.kieu === 'pdf' ? '<a class="btn" href="' + L.link(m) + '" target="_blank" rel="noopener">Xem</a>' : '';
-      nut = xem + '<a class="btn btn--line" href="' + L.link(m, true) + '">Tải về</a>';
+      nut = xem + '<a class="btn btn--line" href="' + L.link(m, true) + '">Tải về</a>' +
+        (m.mo_thu ? '<button class="btn btn--line" type="button" data-thu>🔓 Xem rõ toàn bộ</button>' : '');
       mo = m.kieu === 'anh'
         ? '<button class="bai__hinh" type="button" data-anh="' + anh.indexOf(m) + '" aria-label="Xem ảnh ' + L.esc(m.ten) + '">' + hinh + '</button>'
         : '<a class="bai__hinh" href="' + L.link(m, m.kieu !== 'pdf') + '"' + (m.kieu === 'pdf' ? ' target="_blank" rel="noopener"' : '') + ' aria-label="Mở ' + L.esc(m.ten) + '">' + hinh + '</a>';
     }
     var nhan = m.gia > 0 ? (khoa ? '<span class="bai__phi">' + KHOA_ICON + M.tien(m.gia) + '</span>' : '<span class="bai__da">✓ Đã mở khoá</span>') : '';
+    if (m.mo_thu && !khoa) nhan += '<span class="bai__phi">Bản xem thử · 40% cuối bị làm mờ</span>';
+    if (m.kieu === 'link' && m.nha) nhan += '<span class="bai__da">' + L.esc(m.nha) + '</span>';
     return '<article class="bai' + (khoa ? ' bai--khoa' : '') + '">' + mo +
       '<div><span class="bai__ngay">' + (L.moi(m.luc) ? '<span class="bai__moi">Mới</span>' : '') + nhan + 'Giao ngày ' + L.ngay(m.luc) + ' · ' + L.nhan(m) + (m.co ? ' · ' + L.co(m.co) : '') + '</span>' +
       '<b>' + L.esc(m.ten) + '</b>' + (m.ghi ? '<p>' + L.esc(m.ghi) + '</p>' : '') + '</div>' +

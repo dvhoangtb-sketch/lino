@@ -1,5 +1,5 @@
 import { kiemTra } from '../../chinh-sua/xac-thuc.js';
-import { json, doc, ghi, danhSach, sach, ID, SO_LOP, tenLopGoc, gia, ytId, moiId, docVe, quyenPH, soMoThu } from '../../chinh-sua/tep-chung.js';
+import { json, doc, ghi, danhSach, sach, ID, SO_LOP, tenLopGoc, gia, ytId, moiId, docVe, quyenPH } from '../../chinh-sua/tep-chung.js';
 
 /* GET  ?k=chung-nhan | bai-tap   the public lists. Paid items the visitor has
         not unlocked come without their video id and with mo: false.
@@ -18,10 +18,19 @@ export async function onRequestGet({ request, env }) {
     if (!quyen) return json({ can_dn: true, ten: d.ten, lop: {} });
     const mo = quanLy ? null : await docVe(env, request);
     for (let i = 1; i <= SO_LOP; i++) {
-      const moThu = soMoThu(d.lop[i].length);
-      d.lop[i] = d.lop[i].map((m, j) => {
-        /* trial: past the open share only the title and date are sent */
-        if (quyen === 'thu' && j >= moThu) return { id: m.id, ten: m.ten, kieu: m.kieu, duoi: m.duoi, luc: m.luc, khoa_thu: true };
+      d.lop[i] = d.lop[i].map((m0) => {
+        let m = m0;
+        /* trial parents: every item shows; PDFs and photos come as a copy with the last 40% blurred,
+           links and Word/Excel/PowerPoint files stay closed (only the title is sent) */
+        if (quyen === 'thu') {
+          if (m.kieu === 'link' || m.kieu === 'word' || m.kieu === 'excel' || m.kieu === 'ppt') {
+            return { id: m.id, ten: m.ten, ghi: m.ghi, kieu: m.kieu, duoi: m.duoi, luc: m.luc, co: m.co, khoa_thu: true };
+          }
+          if (m.kieu === 'pdf' || m.kieu === 'anh') {
+            m = Object.assign({}, m, { mo_thu: true });
+            if (m.kieu === 'pdf' && !(m.trang > 1)) delete m.nho;
+          }
+        }
         if (!(m.gia > 0)) return m;
         const x = Object.assign({}, m);
         x.mo = quanLy || mo.has(m.id);
@@ -99,6 +108,19 @@ export async function onRequestPost({ request, env }) {
     return json(d);
   }
 
+  /* homework given as a web link (yourhomework and similar sites) */
+  if (b.viec === 'them-link') {
+    const ds = k === 'bai-tap' ? danhSach(d, k, b.lop) : null;
+    if (!ds) return json({ loi: 'Chưa chọn lớp.' }, 400);
+    let u = null;
+    try { u = new URL(String(b.url || '').trim()); } catch (e) { u = null; }
+    if (!u || (u.protocol !== 'https:' && u.protocol !== 'http:')) return json({ loi: 'Link chưa đúng. Anh dán đủ link, bắt đầu bằng https://' }, 400);
+    const m = { id: moiId(), kieu: 'link', url: u.href.slice(0, 600), nha: u.hostname.replace(/^www\./, ''), ten: sach(b.ten, 120) || 'Bài tập trực tuyến', ghi: sach(b.ghi, 400), luc: Date.now() };
+    ds.unshift(m);
+    await ghi(env, k, d);
+    return json(d);
+  }
+
   if (b.viec === 'them-video') {
     const ds = k === 'bai-tap' ? danhSach(d, k, b.lop) : null;
     if (!ds) return json({ loi: 'Chưa chọn lớp.' }, 400);
@@ -139,8 +161,9 @@ export async function onRequestPost({ request, env }) {
     den.unshift(ds.splice(i, 1)[0]);
   } else if (b.viec === 'xoa') {
     const x = ds.splice(i, 1)[0];
-    if (x.kieu !== 'video') {
+    if (x.kieu !== 'video' && x.kieu !== 'link') {
       await env.TEP.delete('tep:' + x.id);
+      if (x.thu) await env.TEP.delete('thu:' + x.id);
       if (x.nho) await env.TEP.delete('nho:' + x.id);
       await env.TEP.delete('tp:' + x.id);
       try {

@@ -5,14 +5,14 @@
   function link(m, tai) { return '/tep/' + m.id + '/' + encodeURIComponent(m.tep || m.id) + (tai ? '?tai=1' : ''); }
   function nho(m) { return '/tep/' + m.id + '/' + encodeURIComponent(m.tep || m.id) + (m.nho ? '?nho=1' : ''); }
   var LOAI = {
-    video: ['Video bài giảng', '#C4302B'], pdf: ['PDF', '#D93025'], word: ['Word', '#2B579A'], excel: ['Excel', '#1D7044'], ppt: ['PowerPoint', '#C43E1C'], anh: ['Ảnh', '#7A4CC2']
+    video: ['Video bài giảng', '#C4302B'], pdf: ['PDF', '#D93025'], word: ['Word', '#2B579A'], excel: ['Excel', '#1D7044'], ppt: ['PowerPoint', '#C43E1C'], anh: ['Ảnh', '#7A4CC2'], link: ['Link bài tập', '#0E7C66']
   };
   function nhan(m) { return (LOAI[m.kieu] || ['File', '#666'])[0]; }
   function bieuTuong(m) {
     var l = LOAI[m.kieu] || ['File', '#666'];
     return '<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v32a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#fff" stroke="' + l[1] + '" stroke-width="2.5"/>' +
       '<path d="M26 2v10h10" fill="none" stroke="' + l[1] + '" stroke-width="2.5"/><rect x="0" y="26" width="32" height="13" rx="3" fill="' + l[1] + '"/>' +
-      '<text x="16" y="35.6" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">' + (m.duoi || 'file').toUpperCase().slice(0, 4) + '</text></svg>';
+      '<text x="16" y="35.6" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">' + (m.duoi || (m.kieu === 'link' ? 'web' : 'file')).toUpperCase().slice(0, 4) + '</text></svg>';
   }
   function co(n) { return n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
   function ngay(t) { var d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
