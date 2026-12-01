@@ -1,5 +1,5 @@
 import { kiemTra } from '../../chinh-sua/xac-thuc.js';
-import { json, sach, chuanSdt, tachSo, anSdt, docPH, kyDN, cookieDN, trangThaiPH, PH_TOI_DA } from '../../chinh-sua/tep-chung.js';
+import { json, sach, chuanSdt, tachSo, anSdt, docPH, kyDN, cookieDN, trangThaiPH, PH_TOI_DA, PH_HAN } from '../../chinh-sua/tep-chung.js';
 
 /* Parent login by phone number (see tep-chung.js).
    GET                       { bat, dn: '0912 *** 678' | '' }   for the pages
@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
     return json(await docPH(env));
   }
   const t = await trangThaiPH(env, request);
-  return json({ bat: t.bat, dn: anSdt(t.sdt), ghi: t.ghi });
+  return json({ bat: t.bat, dn: anSdt(t.sdt), ghi: t.ghi, het: t.het });
 }
 
 /* "0912 345 678  Bé An lớp 3" → { s, g }. A line may hold several numbers.
@@ -65,8 +65,10 @@ export async function onRequestPost({ request, env }) {
       await env.TEP.put(khoa, String(sai + 1), { expirationTtl: 900 });
       return json({ loi: 'Số ' + s + ' chưa có trong danh sách phụ huynh của Lino. Anh chị nhắn Zalo ' + ZALO + ' để trung tâm thêm số nhé.' }, 403);
     }
-    const ve = await kyDN(env, s);
-    return new Response(JSON.stringify({ ok: true, dn: anSdt(s), ghi: muc.g || '' }), {
+    const het = Date.now() + PH_HAN;
+    const ve = await kyDN(env, s, het);
+    await env.TEP.delete(khoa);
+    return new Response(JSON.stringify({ ok: true, dn: anSdt(s), ghi: muc.g || '', het }), {
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': cookieDN(ve) }
     });
   }

@@ -1,34 +1,73 @@
 /* Lino: parents log in with the phone number they registered with the
-   centre (the owner keeps the list in /quan-ly, tab Phụ huynh). Used by
-   /bai-tap and /tai-lieu. The server decides; this only draws the form.
-     LinoPH.trangThai()            → Promise { bat, dn }
-     LinoPH.hop(el, xong)          draws the login card in el; xong() after login
-     LinoPH.chip(el, dn)           "Đã đăng nhập 0912 *** 678 · Đăng xuất" */
+   centre (the owner keeps the list in /quan-ly, tab Phụ huynh). A login lasts
+   2 hours; the server decides, this only draws.
+   - a "Đăng nhập" button in the menu bar, next to "Đăng ký học thử", opens a
+     dialog; once logged in it shows the number, the end time and "Đăng xuất"
+   - /bai-tap and /tai-lieu also draw the login card inside the page
+   - when the 2 hours are up, those two pages ask for the number again
+     LinoPH.trangThai()            → Promise { bat, dn, het }
+     LinoPH.hop(el, xong, viec)    login card in el; xong(j) after login
+     LinoPH.chip(el, dn)           "Đã đăng nhập 0912 *** 678 · Đăng xuất"
+     LinoPH.mo()                   open the dialog */
 (function () {
   var ZALO = 'https://zalo.me/0789251499';
   var KHOA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>';
+  var NGUOI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+  /* pages whose content needs the login */
+  var RIENG = /^\/(bai-tap|tai-lieu)(\.html)?\/?$/.test(location.pathname);
+  var TT = { bat: false, dn: '', het: 0 };
+  var nutDock = null, henGio = 0;
 
   function gui(o) {
     return fetch('/api/phu-huynh', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o), credentials: 'same-origin' })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.loi || 'Có lỗi, anh chị thử lại.'); return j; }); });
   }
-
+  var hoi = null;
   function trangThai() {
-    return fetch('/api/phu-huynh', { cache: 'no-store', credentials: 'same-origin' })
-      .then(function (r) { return r.ok ? r.json() : { bat: false, dn: '' }; })
-      .catch(function () { return { bat: false, dn: '' }; });
+    if (!hoi) {
+      hoi = fetch('/api/phu-huynh', { cache: 'no-store', credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : { bat: false, dn: '' }; })
+        .catch(function () { return { bat: false, dn: '' }; })
+        .then(function (t) { capNhat(t); return t; });
+    }
+    return hoi;
   }
+  function gio(t) { var d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
 
+  /* ------------------------------------------------------------ state + timer */
+  function capNhat(t) {
+    TT = { bat: !!t.bat, dn: t.dn || '', het: t.het || 0 };
+    veNutDock();
+    clearTimeout(henGio);
+    if (TT.dn && TT.het) henGio = setTimeout(hetHan, Math.min(Math.max(TT.het - Date.now(), 0) + 500, 2147483000));
+  }
+  function hetHan() {
+    if (!TT.dn) return;
+    TT.dn = ''; TT.het = 0; veNutDock();
+    if (!RIENG) return;
+    try { sessionStorage.setItem('lino-ph-het', '1'); } catch (e) {}
+    location.reload();
+  }
+  /* a phone asleep in a pocket does not run timers: check again on return */
+  function kiemLai() { if (TT.dn && TT.het && Date.now() >= TT.het) hetHan(); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) kiemLai(); });
+  addEventListener('focus', kiemLai);
+  addEventListener('pageshow', kiemLai);
+
+  /* ------------------------------------------------------------ login card */
   function hop(el, xong, viec) {
+    var het = false;
+    try { het = sessionStorage.getItem('lino-ph-het') === '1'; sessionStorage.removeItem('lino-ph-het'); } catch (e) {}
     el.innerHTML = '<form class="ph-hop" novalidate>' +
       '<span class="ph-hop__o">' + KHOA + '</span>' +
       '<h2>Dành cho phụ huynh học viên Lino</h2>' +
+      (het ? '<p class="ph-hop__het">Đã hết 2 giờ đăng nhập. Anh chị nhập lại số điện thoại để xem tiếp nhé.</p>' : '') +
       '<p>Anh chị nhập số điện thoại đã đăng ký với trung tâm để xem ' + (viec || 'bài tập và tài liệu') + ' của con.</p>' +
       '<label class="ph-hop__o-nhap"><span class="vh">Số điện thoại</span>' +
       '<input type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="Ví dụ: 0912 345 678" required></label>' +
       '<button class="btn" type="submit">Đăng nhập</button>' +
       '<p class="ph-hop__loi" role="alert"></p>' +
-      '<p class="ph-hop__ghi">Chưa có số trong danh sách? <a href="' + ZALO + '" target="_blank" rel="noopener">Nhắn Zalo cho Lino</a> kèm tên con và lớp, trung tâm sẽ thêm cho anh chị.</p>' +
+      '<p class="ph-hop__ghi">Mỗi lần đăng nhập dùng được 2 giờ. Chưa có số trong danh sách? <a href="' + ZALO + '" target="_blank" rel="noopener">Nhắn Zalo cho Lino</a> kèm tên con và lớp, trung tâm sẽ thêm cho anh chị.</p>' +
       '</form>';
     var f = el.querySelector('form'), o = f.querySelector('input'), loi = f.querySelector('.ph-hop__loi'), nut = f.querySelector('button');
     f.addEventListener('submit', function (e) {
@@ -38,23 +77,78 @@
       loi.textContent = ''; nut.disabled = true; nut.textContent = 'Đang kiểm tra…';
       gui({ viec: 'dang-nhap', sdt: o.value }).then(function (j) {
         nut.textContent = '✓ Đã đăng nhập';
+        hoi = Promise.resolve({ bat: true, dn: j.dn, het: j.het });
+        capNhat({ bat: true, dn: j.dn, het: j.het });
         if (xong) xong(j);
       }).catch(function (er) {
         loi.textContent = er.message === 'Failed to fetch' ? 'Mất kết nối mạng, anh chị thử lại.' : er.message;
         nut.disabled = false; nut.textContent = 'Đăng nhập';
       });
     });
+    return o;
+  }
+
+  function dangXuat() {
+    gui({ viec: 'dang-xuat' }).catch(function () {}).then(function () { location.reload(); });
   }
 
   function chip(el, dn) {
     if (!el) return;
     if (!dn) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = '<span>✓ Phụ huynh đã đăng nhập: <b class="notranslate">' + dn + '</b></span><button type="button">Đăng xuất</button>';
-    el.querySelector('button').onclick = function () {
-      gui({ viec: 'dang-xuat' }).catch(function () {}).then(function () { location.reload(); });
-    };
+    el.innerHTML = '<span>✓ Phụ huynh đã đăng nhập: <b class="notranslate">' + dn + '</b>' + (TT.het ? ' (đến ' + gio(TT.het) + ')' : '') + '</span><button type="button">Đăng xuất</button>';
+    el.querySelector('button').onclick = dangXuat;
   }
 
-  window.LinoPH = { trangThai: trangThai, hop: hop, chip: chip };
+  /* ------------------------------------------------------------ dialog */
+  function mo() {
+    var truoc = document.activeElement;
+    var m = document.createElement('div');
+    m.className = 'ph-mo'; m.setAttribute('data-lenis-prevent', '');
+    m.innerHTML = '<div class="ph-mo__khung" role="dialog" aria-modal="true" aria-label="Phụ huynh đăng nhập"><button class="ph-mo__dong" type="button" aria-label="Đóng">✕</button><div></div></div>';
+    var noi = m.querySelector('.ph-mo__khung > div');
+    function dong() { document.removeEventListener('keydown', phim); m.remove(); document.documentElement.classList.remove('ph-mo-mo'); if (truoc && truoc.focus) truoc.focus(); }
+    function phim(e) { if (e.key === 'Escape') dong(); }
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('.ph-mo__dong')) dong(); });
+    document.addEventListener('keydown', phim);
+    if (TT.dn) {
+      noi.innerHTML = '<div class="ph-hop"><span class="ph-hop__o ph-hop__o--xong">' + NGUOI + '</span><h2>Phụ huynh đã đăng nhập</h2>' +
+        '<p>Số điện thoại <b class="notranslate">' + TT.dn + '</b>. Anh chị xem được bài tập và tài liệu đến <b>' + gio(TT.het) + '</b> hôm nay, sau đó đăng nhập lại.</p>' +
+        '<div class="ph-hop__nut"><a class="btn" href="/bai-tap">Xem bài tập về nhà</a><a class="btn btn--line" href="/tai-lieu">Tài liệu</a></div>' +
+        '<button class="ph-hop__thoat" type="button">Đăng xuất</button></div>';
+      noi.querySelector('.ph-hop__thoat').onclick = dangXuat;
+    } else {
+      var o = hop(noi, function () {
+        if (RIENG) { location.reload(); return; }
+        setTimeout(function () { dong(); mo(); }, 700);
+      });
+      setTimeout(function () { o.focus(); }, 60);
+    }
+    document.body.appendChild(m);
+    document.documentElement.classList.add('ph-mo-mo');
+    if (TT.dn) m.querySelector('.btn').focus();
+  }
+
+  /* ------------------------------------------------------------ menu bar button */
+  function veNutDock() {
+    if (!nutDock) return;
+    nutDock.hidden = !TT.bat && !TT.dn;
+    nutDock.classList.toggle('is-vao', !!TT.dn);
+    nutDock.querySelector('span').textContent = TT.dn ? 'Phụ huynh' : 'Đăng nhập';
+    nutDock.setAttribute('aria-label', TT.dn ? 'Phụ huynh đã đăng nhập, xem hoặc đăng xuất' : 'Phụ huynh đăng nhập bằng số điện thoại');
+  }
+  function gan() {
+    var dock = document.querySelector('.dock');
+    if (!dock || /[?&]sua/.test(location.search)) return;
+    var cta = dock.querySelector(':scope > .btn');
+    nutDock = document.createElement('button');
+    nutDock.type = 'button'; nutDock.className = 'dock__ph'; nutDock.hidden = true;
+    nutDock.innerHTML = NGUOI + '<span>Đăng nhập</span><i aria-hidden="true"></i>';
+    nutDock.addEventListener('click', mo);
+    dock.insertBefore(nutDock, cta || null);
+    trangThai();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gan); else gan();
+
+  window.LinoPH = { trangThai: trangThai, hop: hop, chip: chip, mo: mo };
 })();

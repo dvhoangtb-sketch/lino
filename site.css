@@ -433,3 +433,44 @@ html.xa-mo { overflow: hidden; }
 .ph-hop__ghi a { color: var(--red); font-weight: 700; }
 .ph-dn { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 var(--sc-4); font-size: 0.88rem; color: #13803D; font-weight: 600; }
 .ph-dn button { border: 0; background: none; padding: 0; color: var(--sc-ink-soft); font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* ------------------------------------------- parent login button in the menu bar */
+.dock__ph { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--blush); color: var(--red-deep); font: 700 0.9rem/1 var(--sc-font-text); white-space: nowrap; }
+.dock__ph[hidden] { display: none; }
+.dock__ph svg { width: 18px; height: 18px; flex: none; }
+.dock__ph i { display: none; position: absolute; top: 8px; left: 26px; width: 9px; height: 9px; border-radius: 50%; background: #13A04A; box-shadow: 0 0 0 2px #fff; }
+.dock__ph.is-vao { background: #E3F5EA; color: #13803D; }
+.dock__ph.is-vao i { display: block; }
+@media (hover: hover) and (pointer: fine) { .dock__ph:hover { background: color-mix(in srgb, var(--red) 14%, #fff); } .dock__ph.is-vao:hover { background: #D2EEDC; } }
+.dock { --dock-rong: calc(100vw - 990px); }
+@media (min-width: 861px) and (max-width: 1260px) {
+  .dock { --dock-rong: max(150px, calc(100vw - 870px)); }
+  .dock__ph { padding: 0 12px; }
+  .dock__dich { padding: 0 10px; }
+  .dock__dich span { display: none; }
+}
+@media (min-width: 1500px) { .dock { --dock-rong: 650px; } }
+@media (max-width: 860px) {
+  .dock__ph { flex-direction: column; justify-content: center; gap: 2px; min-width: 56px; padding: 0 6px; }
+  .dock__ph span { font-size: 0.64rem; line-height: 1; }
+  .dock__ph i { top: 5px; left: calc(50% + 4px); }
+}
+@media (max-width: 400px) {
+  .dock__menu { padding: 0 10px; font-size: 0; gap: 0; }
+  .dock__menu svg { width: 22px; height: 22px; }
+}
+
+/* the login dialog */
+.ph-mo { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: hsl(352 40% 10% / 0.45);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); overflow-y: auto; animation: xa-vao 200ms var(--ease); }
+.ph-mo__khung { position: relative; width: min(460px, 100%); }
+.ph-mo__khung .ph-hop { margin: 0; max-width: none; box-shadow: 0 30px 70px -20px hsl(352 55% 10% / 0.55); }
+.ph-mo__dong { position: absolute; z-index: 1; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--paper); color: var(--sc-ink);
+  font-size: 1.05rem; cursor: pointer; }
+html.ph-mo-mo { overflow: hidden; }
+.ph-hop__o--xong { background: #E3F5EA; color: #13803D; }
+.ph-hop__het { padding: 10px 12px; border-radius: 12px; background: #FFF2D6; color: #8A5300 !important; font-weight: 600; }
+.ph-hop__nut { display: grid; gap: 8px; margin-top: 18px; }
+.ph-hop__nut .btn { margin-top: 0; }
+.ph-hop__thoat { margin-top: 14px; border: 0; background: none; color: var(--sc-ink-soft); font: 600 0.92rem/1 var(--sc-font-text); text-decoration: underline; cursor: pointer; }

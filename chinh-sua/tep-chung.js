@@ -197,33 +197,37 @@ export async function docPH(env) {
   d = d && typeof d === 'object' ? d : {};
   return { bat: !!d.bat, ds: Array.isArray(d.ds) ? d.ds : [], luc: d.luc || 0 };
 }
-export async function kyDN(env, sdt) {
-  const body = b64u(enc.encode(JSON.stringify({ p: sdt, e: Date.now() + 180 * 864e5 })));
+/* a login lasts 2 hours, then the parent types the number again */
+export const PH_HAN = 2 * 3600 * 1000;
+export async function kyDN(env, sdt, het) {
+  const body = b64u(enc.encode(JSON.stringify({ p: sdt, e: het })));
   const sig = await crypto.subtle.sign('HMAC', await khoaKy(env), enc.encode(body));
   return body + '.' + b64u(sig);
 }
 export function cookieDN(v) {
-  return 'lino_ph=' + (v || '') + '; Path=/; Max-Age=' + (v ? 180 * 86400 : 0) + '; HttpOnly; Secure; SameSite=Lax';
+  return 'lino_ph=' + (v || '') + '; Path=/; Max-Age=' + (v ? PH_HAN / 1000 : 0) + '; HttpOnly; Secure; SameSite=Lax';
 }
 async function sdtTuCookie(env, request) {
   const c = request.headers.get('Cookie') || '';
   const m = c.match(/(?:^|;\s*)lino_ph=([\w-]+\.[\w-]+)/);
-  if (!m) return '';
+  if (!m) return null;
   try {
     const [body, sig] = m[1].split('.');
-    if (!(await crypto.subtle.verify('HMAC', await khoaKy(env), tuB64u(sig), enc.encode(body)))) return '';
+    if (!(await crypto.subtle.verify('HMAC', await khoaKy(env), tuB64u(sig), enc.encode(body)))) return null;
     const d = JSON.parse(new TextDecoder().decode(tuB64u(body)));
-    return d && typeof d.p === 'string' && d.e > Date.now() ? d.p : '';
+    const now = Date.now();
+    /* older 6-month logins (e far ahead) no longer count */
+    return d && typeof d.p === 'string' && d.e > now && d.e <= now + PH_HAN + 60000 ? d : null;
   } catch (e) {
-    return '';
+    return null;
   }
 }
-/* { bat, sdt, ghi }: sdt is the logged-in parent's number ('' when not) */
+/* { bat, sdt, ghi, het }: sdt is the logged-in parent's number ('' when not), het when the login ends */
 export async function trangThaiPH(env, request, ph) {
   ph = ph || await docPH(env);
-  const s = await sdtTuCookie(env, request);
-  const muc = s ? ph.ds.find((x) => x.s === s) : null;
-  return { bat: ph.bat, sdt: muc ? s : '', ghi: muc ? muc.g || '' : '' };
+  const v = await sdtTuCookie(env, request);
+  const muc = v ? ph.ds.find((x) => x.s === v.p) : null;
+  return { bat: ph.bat, sdt: muc ? v.p : '', ghi: muc ? muc.g || '' : '', het: muc ? v.e : 0 };
 }
 /* true when this request may not see homework / the library */
 export async function biKhoaPH(env, request) {
