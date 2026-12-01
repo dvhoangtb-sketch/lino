@@ -20,8 +20,9 @@
 
   function gui(o) {
     return fetch('/api/phu-huynh', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o), credentials: 'same-origin' })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.loi || 'Có lỗi, anh chị thử lại.'); return j; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var er = new Error(j.loi || 'Có lỗi, anh chị thử lại.'); er.j = j; throw er; } return j; }); });
   }
+  var LOP = ['Mầm non', 'Lớp 1', 'Lớp 2', 'Lớp 3', 'Lớp 4', 'Lớp 5', 'Lớp 6', 'Lớp 7', 'Lớp 8', 'Lớp 9', 'Lớp 10', 'Lớp 11', 'Lớp 12', 'Khác'];
   var hoi = null;
   function trangThai() {
     if (!hoi) {
@@ -67,9 +68,26 @@
       '<input type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="Ví dụ: 0912 345 678" required></label>' +
       '<button class="btn" type="submit">Đăng nhập</button>' +
       '<p class="ph-hop__loi" role="alert"></p>' +
-      '<p class="ph-hop__ghi">Mỗi lần đăng nhập dùng được 2 giờ. Chưa có số trong danh sách? <a href="' + ZALO + '" target="_blank" rel="noopener">Nhắn Zalo cho Lino</a> kèm tên con và lớp, trung tâm sẽ thêm cho anh chị.</p>' +
+      '<p class="ph-hop__ghi">Mỗi lần đăng nhập dùng được 2 giờ. Số chưa đăng ký với Lino? <button type="button" class="ph-hop__lk" data-dk>Đăng ký tại đây</button></p>' +
+      /* shown when the number is not on the list yet */
+      '<div class="ph-dk" hidden>' +
+        '<p class="ph-dk__dau"><b>Số này chưa có trong danh sách phụ huynh.</b> Anh chị để lại tên và lớp của con, Lino kiểm tra rồi thêm số để anh chị đăng nhập xem tài liệu.</p>' +
+        '<label>Họ tên phụ huynh<input name="ten" autocomplete="name" maxlength="80" placeholder="Ví dụ: Nguyễn Thị Hoa"></label>' +
+        '<label>Con đang học lớp mấy ở trường?<select name="lop"><option value="">Chọn lớp của con</option>' + LOP.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label>' +
+        '<input name="web" tabindex="-1" autocomplete="off" class="vh" aria-hidden="true">' +
+        '<button class="btn" type="button" data-gui>Gửi đăng ký</button>' +
+        '<p class="ph-hop__loi ph-dk__loi" role="alert"></p>' +
+      '</div>' +
       '</form>';
-    var f = el.querySelector('form'), o = f.querySelector('input'), loi = f.querySelector('.ph-hop__loi'), nut = f.querySelector('button');
+    var f = el.querySelector('form'), o = f.querySelector('input[type=tel]'), loi = f.querySelector('.ph-hop__loi'), nut = f.querySelector('button[type=submit]');
+    var dk = f.querySelector('.ph-dk'), loiDk = dk.querySelector('.ph-dk__loi'), nutDk = dk.querySelector('[data-gui]');
+    function moDk(chuaCo) {
+      dk.hidden = false;
+      dk.querySelector('.ph-dk__dau').hidden = !chuaCo;
+      loi.textContent = '';
+      setTimeout(function () { (o.value.replace(/\D/g, '').length < 9 ? o : f.elements.ten).focus(); }, 30);
+    }
+    f.querySelector('[data-dk]').addEventListener('click', function () { moDk(false); });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var so = o.value.replace(/\D/g, '');
@@ -77,12 +95,30 @@
       loi.textContent = ''; nut.disabled = true; nut.textContent = 'Đang kiểm tra…';
       gui({ viec: 'dang-nhap', sdt: o.value }).then(function (j) {
         nut.textContent = '✓ Đã đăng nhập';
+        dk.hidden = true;
         hoi = Promise.resolve({ bat: true, dn: j.dn, het: j.het });
         capNhat({ bat: true, dn: j.dn, het: j.het });
         if (xong) xong(j);
       }).catch(function (er) {
-        loi.textContent = er.message === 'Failed to fetch' ? 'Mất kết nối mạng, anh chị thử lại.' : er.message;
         nut.disabled = false; nut.textContent = 'Đăng nhập';
+        if (er.j && er.j.chua_co) { moDk(true); return; }
+        loi.textContent = er.message === 'Failed to fetch' ? 'Mất kết nối mạng, anh chị thử lại.' : er.message;
+      });
+    });
+    nutDk.addEventListener('click', function () {
+      var so = o.value.replace(/\D/g, ''), ten = f.elements.ten.value.trim(), lop = f.elements.lop.value;
+      if (so.length < 9) { loiDk.textContent = 'Anh chị nhập số điện thoại ở ô phía trên nhé.'; o.focus(); return; }
+      if (ten.length < 2) { loiDk.textContent = 'Anh chị ghi họ tên phụ huynh nhé.'; f.elements.ten.focus(); return; }
+      if (!lop) { loiDk.textContent = 'Anh chị chọn con đang học lớp mấy nhé.'; f.elements.lop.focus(); return; }
+      loiDk.textContent = ''; nutDk.disabled = true; nutDk.textContent = 'Đang gửi…';
+      gui({ viec: 'dang-ky', sdt: o.value, ten: ten, lop: lop, web: f.elements.web.value, trang: location.pathname }).then(function (j) {
+        if (j.da_co) { dk.hidden = true; f.requestSubmit ? f.requestSubmit() : nut.click(); return; }
+        f.innerHTML = '<span class="ph-hop__o ph-hop__o--xong">✓</span><h2>Lino đã nhận đăng ký</h2>' +
+          '<p>Cảm ơn anh chị <b>' + ten.replace(/[<>&"]/g, '') + '</b>. Trung tâm sẽ kiểm tra và thêm số <b class="notranslate">' + o.value.replace(/[^\d +]/g, '') + '</b> vào danh sách, rồi báo anh chị qua Zalo hoặc điện thoại. Sau đó anh chị bấm <b>Đăng nhập</b> bằng số này là xem được tài liệu.</p>' +
+          '<p class="ph-hop__ghi">Cần gấp? <a href="' + ZALO + '" target="_blank" rel="noopener">Nhắn Zalo cho Lino</a></p>';
+      }).catch(function (er) {
+        loiDk.textContent = er.message === 'Failed to fetch' ? 'Mất kết nối mạng, anh chị thử lại.' : er.message;
+        nutDk.disabled = false; nutDk.textContent = 'Gửi đăng ký';
       });
     });
     return o;

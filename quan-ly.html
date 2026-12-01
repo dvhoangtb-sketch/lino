@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="scrollcraft.css?v=202612012230">
-<link rel="stylesheet" href="site.css?v=202612012230">
+<link rel="stylesheet" href="scrollcraft.css?v=202612012315">
+<link rel="stylesheet" href="site.css?v=202612012315">
 <style>
   body { background: var(--paper); }
   .ql { width: min(100% - 32px, 980px); margin: 0 auto; padding: 22px 0 80px; }
@@ -38,6 +38,12 @@
   #ph-ds { min-height: 260px; font: 500 1rem/1.6 ui-monospace, Consolas, monospace; }
   .ph-dem { margin-top: 8px; color: var(--sc-ink-soft); font-size: 0.9rem; }
   .ph-bo { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #FDECEC; color: #8A1C1C; font-size: 0.88rem; line-height: 1.5; }
+  .ph-cho { margin-bottom: 14px; padding: 14px; border-radius: 16px; background: #EEF4FF; }
+  .ph-cho h3 { font-size: 1.05rem; }
+  .ph-cho > p { margin: 4px 0 10px; color: var(--sc-ink-soft); font-size: 0.88rem; line-height: 1.5; }
+  .ph-cho__dong { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #fff; margin-top: 6px; line-height: 1.4; }
+  .ph-cho__dong small { color: var(--sc-ink-soft); }
+  @media (max-width: 600px) { .ph-cho__dong { grid-template-columns: 1fr 1fr; } .ph-cho__dong > div { grid-column: 1 / -1; } }
   .ph-bo--trung { background: #FFF6E5; color: #6B4600; }
   .ph-dem b { color: var(--sc-ink); }
 
@@ -203,7 +209,7 @@
     <button type="button" role="tab" data-tab="bai-tap" aria-selected="true">📚 Bài tập về nhà</button>
     <button type="button" role="tab" data-tab="chung-nhan" aria-selected="false">🏅 Chứng nhận</button>
     <button type="button" role="tab" data-tab="don" aria-selected="false">💰 Đơn mua<i id="so-cho" hidden></i></button>
-    <button type="button" role="tab" data-tab="phu-huynh" aria-selected="false">👨‍👩‍👧 Phụ huynh</button>
+    <button type="button" role="tab" data-tab="phu-huynh" aria-selected="false">👨‍👩‍👧 Phụ huynh<i id="so-ph" hidden></i></button>
   </div>
 
   <section class="o" id="o-lop">
@@ -301,6 +307,7 @@
       <li>Đánh dấu ô <b>Bật đăng nhập</b> rồi bấm <b>Lưu danh sách</b>.</li>
       <li>Từ lúc đó, trang <a href="/bai-tap" target="_blank" rel="noopener">Bài tập về nhà</a> và <a href="/tai-lieu" target="_blank" rel="noopener">Tài liệu</a> hỏi số điện thoại. Số có trong danh sách thì xem được (máy đó nhớ đăng nhập 6 tháng). Xoá số khỏi danh sách là phụ huynh đó không xem được nữa.</li>
     </ol></div>
+    <div id="ph-cho"></div>
     <label class="ph-bat" id="ph-bat-o"><input type="checkbox" id="ph-bat"><span><b>Bật đăng nhập bằng số điện thoại</b><br><small>Tắt đi thì ai cũng xem được Bài tập và Tài liệu như trước.</small></span></label>
     <textarea class="nhap" id="ph-ds" spellcheck="false" placeholder="0912 345 678  Bé An - Lớp 3&#10;0987654321  Mẹ bé Minh - Lớp 5&#10;..."></textarea>
     <p class="ph-dem" id="ph-dem"></p>
@@ -315,7 +322,7 @@
   </section>
 </div>
 
-<script src="tep-chung.js?v=202612012230"></script>
+<script src="tep-chung.js?v=202612012315"></script>
 <script>
 (function () {
   var L = window.LinoTep;
@@ -974,10 +981,43 @@
   }
   function demPH() { veBaoCao(phanTich($('#ph-ds').value), false); }
   function veBat() { $('#ph-bat-o').classList.toggle('is-bat', $('#ph-bat').checked); }
+  function demSoPH() { var i = $('#so-ph'); i.hidden = !CHO.length; i.textContent = CHO.length; }
+  /* parents who asked to join from the login box (also in the Google Sheet, tab "phụ huynh đăng ký tài liệu học") */
+  var CHO = [];
+  function veCho() {
+    var el = $('#ph-cho');
+    if (!CHO.length) { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="ph-cho"><h3>🙋 Phụ huynh xin đăng ký (' + CHO.length + ')</h3><p>Phụ huynh nhập số chưa có trong danh sách rồi để lại tên và lớp của con. Bấm <b>＋ Thêm</b> để đưa vào ô danh sách bên dưới, xong bấm <b>Lưu danh sách</b>.</p>' +
+      CHO.map(function (x, i) {
+        var d = new Date(x.luc);
+        return '<div class="ph-cho__dong"><div><b>' + L.esc(x.ten) + '</b> · ' + L.esc(x.s) + '<br><small>Con học ' + L.esc(x.lop) + ' · gửi lúc ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') + ' ngày ' + d.getDate() + '/' + (d.getMonth() + 1) + '</small></div>' +
+          '<button class="btn btn--nho" type="button" data-cho-them="' + i + '">＋ Thêm</button><button class="btn btn--line btn--nho" type="button" data-cho-xoa="' + i + '">Xoá</button></div>';
+      }).join('') + '</div>';
+  }
+  $('#ph-cho').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cho-them]');
+    if (b) {
+      var x = CHO[+b.getAttribute('data-cho-them')], t = $('#ph-ds');
+      if (t.value.indexOf(x.s) < 0) t.value = t.value.replace(/\s*$/, '') + (t.value.trim() ? '\n' : '') + x.s + '  ' + x.ten + ' - ' + x.lop;
+      demPH();
+      b.textContent = '✓ Đã thêm, nhớ bấm Lưu'; b.disabled = true;
+      return;
+    }
+    b = e.target.closest('[data-cho-xoa]');
+    if (b) {
+      var y = CHO[+b.getAttribute('data-cho-xoa')];
+      hoi('Xoá yêu cầu của ' + y.ten + ' (' + y.s + ')? Dòng trong Google Sheet vẫn giữ.', 'Xoá').then(function (co) {
+        if (!co) return;
+        api('/api/phu-huynh', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ viec: 'xoa-cho', sdt: y.s }) })
+          .then(function (d) { CHO = d.cho || []; veCho(); demSoPH(); }).catch(function (er) { bao(er.message); });
+      });
+    }
+  });
   function vePH(d, baoCao) {
     $('#ph-bat').checked = !!d.bat; veBat();
     $('#ph-ds').value = (d.ds || []).map(function (x) { return x.s + (x.g ? '  ' + x.g : ''); }).join('\n');
     if (baoCao) veBaoCao(baoCao, true); else demPH();
+    if (d.cho) { CHO = d.cho; veCho(); demSoPH(); }
   }
   function layPH() {
     $('#ph-bo').innerHTML = '';
@@ -1007,6 +1047,7 @@
   (mk ? fetch('/api/dang-nhap', { method: 'POST', headers: { 'X-Mat-Khau': encodeURIComponent(mk) } }).then(function (r) { if (!r.ok) { mk = ''; } }).catch(function () {}) : Promise.resolve())
     .then(function () { return mk ? null : dangNhap(); })
     .then(layDs)
+    .then(function () { if (tab !== 'phu-huynh') api('/api/phu-huynh').then(function (d) { CHO = d.cho || []; demSoPH(); }).catch(function () {}); })
     .then(function () { if (tab !== 'don') api('/api/don-ql').then(function (j) { DON = j.don || []; demCho(); }).catch(function () {}); });
 })();
 </script>

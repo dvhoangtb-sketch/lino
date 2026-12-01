@@ -8,13 +8,19 @@ import { json, sach, chuanSdt, tachSo, anSdt, docPH, kyDN, cookieDN, trangThaiPH
    POST { viec: 'dang-xuat' }        clears it
    POST + password { viec: 'luu', ds: 'one number per line, note after it', bat } */
 const ZALO = '0789 251 499';
+/* Apps Script "Lino - Nhận đăng ký từ website" (same as data/cau-hinh.js) */
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxfE70H65zvqfCgl7QlueiK255sFWwlhfLSKCbbPvhAYLeih4AeEfDGlGCWbYsxbS7r/exec';
+const CHO_TOI_DA = 500;
+async function docCho(env) {
+  try { const a = JSON.parse((await env.TEP.get('ph-cho')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
 
 export async function onRequestGet({ request, env }) {
   if (!env.TEP) return json({ bat: false, dn: '' });
   if (request.headers.get('X-Mat-Khau')) {
     const loi = await kiemTra(request, env);
     if (loi) return loi;
-    return json(await docPH(env));
+    return json(Object.assign({ cho: await docCho(env) }, await docPH(env)));
   }
   const t = await trangThaiPH(env, request);
   return json({ bat: t.bat, dn: anSdt(t.sdt), ghi: t.ghi, het: t.het });
@@ -63,7 +69,7 @@ export async function onRequestPost({ request, env }) {
     const muc = ph.ds.find((x) => x.s === s);
     if (!muc) {
       await env.TEP.put(khoa, String(sai + 1), { expirationTtl: 900 });
-      return json({ loi: 'Số ' + s + ' chưa có trong danh sách phụ huynh của Lino. Anh chị nhắn Zalo ' + ZALO + ' để trung tâm thêm số nhé.' }, 403);
+      return json({ loi: 'Số ' + s + ' chưa có trong danh sách phụ huynh của Lino.', chua_co: true, sdt: s }, 403);
     }
     const het = Date.now() + PH_HAN;
     const ve = await kyDN(env, s, het);
@@ -73,6 +79,48 @@ export async function onRequestPost({ request, env }) {
     });
   }
 
+  /* a parent whose number is not listed yet leaves name + child's school class:
+     kept here for /quan-ly and sent to the Google Sheet, tab "phụ huynh đăng ký tài liệu học" */
+  if (b.viec === 'dang-ky') {
+    if (b.web) return json({ ok: true });                                  /* spam trap */
+    const s = chuanSdt(b.sdt);
+    const ten = sach(b.ten, 80), lop = sach(b.lop, 40);
+    if (!s) return json({ loi: 'Số điện thoại chưa đúng. Anh chị nhập đủ 10 số, ví dụ 0912 345 678.' }, 400);
+    if (ten.length < 2) return json({ loi: 'Anh chị ghi họ tên phụ huynh nhé.' }, 400);
+    if (!lop) return json({ loi: 'Anh chị chọn con đang học lớp mấy ở trường nhé.' }, 400);
+    const ph = await docPH(env);
+    if (ph.ds.some((x) => x.s === s)) return json({ ok: true, da_co: true });
+    const ip = request.headers.get('CF-Connecting-IP') || 'khong-ro';
+    const rl = 'rl-dk:' + ip, n = Number(await env.TEP.get(rl)) || 0;
+    if (n >= 6) return json({ loi: 'Anh chị đã gửi nhiều lần. Lino sẽ liên hệ sớm, hoặc anh chị nhắn Zalo ' + ZALO + ' nhé.' }, 429);
+    await env.TEP.put(rl, String(n + 1), { expirationTtl: 3600 });
+
+    const cho = await docCho(env);
+    const moi = { s, ten, lop, luc: Date.now() };
+    await env.TEP.put('ph-cho', JSON.stringify([moi].concat(cho.filter((x) => x.s !== s)).slice(0, CHO_TOI_DA)));
+
+    /* the owner's Apps Script; skipped on a local test server so no test rows reach the real Sheet */
+    let sheet = false;
+    if (!/^(localhost|127\.0\.0\.1)$/.test(new URL(request.url).hostname)) {
+      try {
+        const r = await fetch(SHEET_URL, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ loai: 'tai-lieu', ten, sdt: s, lop, trang: sach(b.trang, 60) || 'website' }) });
+        const j = await r.json().catch(() => ({}));
+        sheet = !!j.ok;
+      } catch (e) { sheet = false; }
+    }
+    return json({ ok: true, sheet });
+  }
+
+  if (b.viec === 'xoa-cho') {
+    const loi = await kiemTra(request, env);
+    if (loi) return loi;
+    const s = chuanSdt(b.sdt);
+    const cho = (await docCho(env)).filter((x) => x.s !== s);
+    await env.TEP.put('ph-cho', JSON.stringify(cho));
+    return json({ cho });
+  }
+
   if (b.viec === 'luu') {
     const loi = await kiemTra(request, env);
     if (loi) return loi;
@@ -80,7 +128,11 @@ export async function onRequestPost({ request, env }) {
     if (ds.length > PH_TOI_DA) return json({ loi: 'Danh sách tối đa ' + PH_TOI_DA + ' số.' }, 400);
     const d = { bat: !!b.bat && ds.length > 0, ds, luc: Date.now() };
     await env.TEP.put('phu-huynh', JSON.stringify(d));
-    return json(Object.assign({ bo, trung }, d));
+    /* requests whose number is now on the list are done */
+    const co = new Set(ds.map((x) => x.s));
+    const cho = (await docCho(env)).filter((x) => !co.has(x.s));
+    await env.TEP.put('ph-cho', JSON.stringify(cho));
+    return json(Object.assign({ bo, trung, cho }, d));
   }
 
   return json({ loi: 'Không có việc này.' }, 400);
