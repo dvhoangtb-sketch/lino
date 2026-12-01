@@ -1,5 +1,5 @@
 import { kiemTra } from '../../chinh-sua/xac-thuc.js';
-import { json, doc, ghi, danhSach, sach, ID, SO_LOP, tenLopGoc, gia, ytId, moiId, docVe } from '../../chinh-sua/tep-chung.js';
+import { json, doc, ghi, danhSach, sach, ID, SO_LOP, tenLopGoc, gia, ytId, moiId, docVe, biKhoaPH } from '../../chinh-sua/tep-chung.js';
 
 /* GET  ?k=chung-nhan | bai-tap   the public lists. Paid items the visitor has
         not unlocked come without their video id and with mo: false.
@@ -13,6 +13,8 @@ export async function onRequestGet({ request, env }) {
   if (k === 'bai-tap') {
     let quanLy = false;
     if (request.headers.get('X-Mat-Khau')) quanLy = !(await kiemTra(request, env));
+    /* parent login switched on: only listed parents see the homework */
+    if (!quanLy && await biKhoaPH(env, request)) return json({ can_dn: true, ten: d.ten, lop: {} });
     const mo = quanLy ? null : await docVe(env, request);
     for (let i = 1; i <= SO_LOP; i++) {
       d.lop[i] = d.lop[i].map((m) => {

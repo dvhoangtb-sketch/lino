@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="scrollcraft.css?v=202611182330">
-<link rel="stylesheet" href="site.css?v=202611182330">
+<link rel="stylesheet" href="scrollcraft.css?v=202612011200">
+<link rel="stylesheet" href="site.css?v=202612011200">
 <style>
   body { background: var(--paper); }
   .ql { width: min(100% - 32px, 980px); margin: 0 auto; padding: 22px 0 80px; }
@@ -27,10 +27,17 @@
   .o h2 { font-size: 1.3rem; margin-bottom: 4px; }
   .o > p { color: var(--sc-ink-soft); margin-bottom: 14px; line-height: 1.5; }
 
-  .tab { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 6px; border-radius: 18px; background: #fff; margin-bottom: 16px;
+  .tab { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 18px; background: #fff; margin-bottom: 16px;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc-ink) 7%, transparent); }
   .tab button { min-height: 50px; border: 0; border-radius: 13px; background: none; cursor: pointer; font: 700 1rem/1.2 var(--sc-font-text); color: var(--sc-ink-soft); }
   .tab button[aria-selected="true"] { background: var(--red); color: #fff; }
+  @media (max-width: 700px) { .tab { grid-template-columns: 1fr 1fr; } .tab button { font-size: 0.92rem; } }
+  .ph-bat { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: #FFF6E5; margin-bottom: 12px; cursor: pointer; line-height: 1.45; }
+  .ph-bat input { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--red); flex: none; }
+  .ph-bat.is-bat { background: #E3F5EA; }
+  #ph-ds { min-height: 260px; font: 500 1rem/1.6 ui-monospace, Consolas, monospace; }
+  .ph-dem { margin-top: 8px; color: var(--sc-ink-soft); font-size: 0.9rem; }
+  .ph-bo { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #FDECEC; color: #8A1C1C; font-size: 0.88rem; line-height: 1.5; }
 
   .lop { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
   .lop button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; cursor: pointer; background: var(--paper); font: 700 0.95rem/1 var(--sc-font-text); color: var(--sc-ink);
@@ -194,6 +201,7 @@
     <button type="button" role="tab" data-tab="bai-tap" aria-selected="true">📚 Bài tập về nhà</button>
     <button type="button" role="tab" data-tab="chung-nhan" aria-selected="false">🏅 Chứng nhận</button>
     <button type="button" role="tab" data-tab="don" aria-selected="false">💰 Đơn mua<i id="so-cho" hidden></i></button>
+    <button type="button" role="tab" data-tab="phu-huynh" aria-selected="false">👨‍👩‍👧 Phụ huynh</button>
   </div>
 
   <section class="o" id="o-lop">
@@ -284,6 +292,20 @@
     </details>
   </section>
 
+  <section class="o" id="o-ph" hidden>
+    <h2>Phụ huynh được đăng nhập</h2>
+    <div class="huong"><b>Cách dùng:</b><ol>
+      <li>Dán danh sách số điện thoại vào ô bên dưới, <b>mỗi dòng một phụ huynh</b>. Sau số có thể ghi thêm tên con, lớp (chỉ anh thấy). Chép thẳng hai cột từ Excel cũng được, số bị mất số 0 ở đầu web tự thêm lại.</li>
+      <li>Đánh dấu ô <b>Bật đăng nhập</b> rồi bấm <b>Lưu danh sách</b>.</li>
+      <li>Từ lúc đó, trang <a href="/bai-tap" target="_blank" rel="noopener">Bài tập về nhà</a> và <a href="/tai-lieu" target="_blank" rel="noopener">Tài liệu</a> hỏi số điện thoại. Số có trong danh sách thì xem được (máy đó nhớ đăng nhập 6 tháng). Xoá số khỏi danh sách là phụ huynh đó không xem được nữa.</li>
+    </ol></div>
+    <label class="ph-bat" id="ph-bat-o"><input type="checkbox" id="ph-bat"><span><b>Bật đăng nhập bằng số điện thoại</b><br><small>Tắt đi thì ai cũng xem được Bài tập và Tài liệu như trước.</small></span></label>
+    <textarea class="nhap" id="ph-ds" spellcheck="false" placeholder="0912 345 678  Bé An - Lớp 3&#10;0987654321  Mẹ bé Minh - Lớp 5&#10;..."></textarea>
+    <p class="ph-dem" id="ph-dem"></p>
+    <div id="ph-bo"></div>
+    <div class="hang"><button class="btn" type="button" id="ph-luu">Lưu danh sách</button><button class="btn btn--line" type="button" id="ph-tai-lai">↻ Tải lại</button></div>
+  </section>
+
   <section class="o" id="o-ds">
     <h2 id="ds-tieu-de">Đã đăng</h2>
     <p>Sửa tên hoặc ghi chú xong bấm ra ngoài là tự lưu. Mục trên cùng hiện đầu tiên cho phụ huynh.</p>
@@ -291,13 +313,13 @@
   </section>
 </div>
 
-<script src="tep-chung.js?v=202611182330"></script>
+<script src="tep-chung.js?v=202612011200"></script>
 <script>
 (function () {
   var L = window.LinoTep;
   var mk = '';
   try { mk = sessionStorage.getItem('gd-mk') || ''; } catch (e) {}
-  var tab = /chung-nhan/.test(location.hash) ? 'chung-nhan' : /don/.test(location.hash) ? 'don' : 'bai-tap';
+  var tab = /chung-nhan/.test(location.hash) ? 'chung-nhan' : /don/.test(location.hash) ? 'don' : /phu-huynh/.test(location.hash) ? 'phu-huynh' : 'bai-tap';
   var lop = 1, D = { 'bai-tap': null, 'chung-nhan': null }, cho = [];
   try { lop = +localStorage.getItem('lino-ql-lop') || 1; } catch (e) {}
   var $ = function (s) { return document.querySelector(s); };
@@ -354,15 +376,17 @@
   /* ---------------------------------------------------------- tabs & classes */
   function veTab() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab); });
-    var laDon = tab === 'don';
+    var laDon = tab === 'don', laPH = tab === 'phu-huynh';
     $('#o-lop').hidden = tab !== 'bai-tap';
-    $('#o-tai').hidden = $('#o-ds').hidden = laDon;
+    $('#o-tai').hidden = $('#o-ds').hidden = laDon || laPH;
+    $('#o-ph').hidden = !laPH;
     $('#o-video').hidden = tab !== 'bai-tap';
     $('#o-kenh').hidden = tab !== 'bai-tap';
     $('#gia-tai').hidden = tab !== 'bai-tap';
     $('#o-don').hidden = !laDon;
     try { history.replaceState(null, '', '#' + tab); } catch (e) {}
     if (laDon) { layDon(); return; }
+    if (laPH) { layPH(); return; }
     nhoNen();
     var ten = D['bai-tap'] ? D['bai-tap'].ten[lop - 1] : 'Lớp ' + lop;
     $('#tai-tieu-de').textContent = tab === 'bai-tap' ? 'Giao bài tập cho ' + ten : 'Tải chứng nhận lên';
@@ -887,6 +911,46 @@
         gui({ viec: 'bo-an-video', yt: h.getAttribute('data-bo-an') }).then(function (d) { ytAn = d.yt_an || []; veKenh(); bao('Đã hiện lại trên trang Video học.'); }).catch(function (er) { bao(er.message); });
       });
     }
+  });
+
+  /* ---------------------------------------------------------- parents' phone list */
+  function chuan(v) {
+    var s = String(v || '').replace(/\D/g, '');
+    if (s.indexOf('84') === 0 && s.length === 11) s = '0' + s.slice(2);
+    if (s.length === 9 && s[0] !== '0') s = '0' + s;
+    return /^0[35789]\d{8}$/.test(s) ? s : '';
+  }
+  var SO = /(?<!\d)((?:\+?84|0)?[\s.\-]?[35789](?:[\s.\-]?\d){8})(?!\d)/;
+  function demPH() {
+    var hop = 0, sai = 0, da = {};
+    $('#ph-ds').value.split(/\r?\n/).forEach(function (d) {
+      if (!d.trim()) return;
+      var m = d.match(SO), s = m ? chuan(m[1]) : '';
+      if (!s) sai++; else if (!da[s]) { da[s] = 1; hop++; }
+    });
+    $('#ph-dem').textContent = hop + ' số điện thoại hợp lệ' + (sai ? ' · ' + sai + ' dòng không có số đúng (sẽ bỏ qua)' : '');
+  }
+  function veBat() { $('#ph-bat-o').classList.toggle('is-bat', $('#ph-bat').checked); }
+  function vePH(d) {
+    $('#ph-bat').checked = !!d.bat; veBat();
+    $('#ph-ds').value = (d.ds || []).map(function (x) { return x.s + (x.g ? '  ' + x.g : ''); }).join('\n');
+    demPH();
+  }
+  function layPH() {
+    $('#ph-bo').innerHTML = '';
+    api('/api/phu-huynh').then(vePH).catch(function (er) { bao(er.message); });
+  }
+  $('#ph-ds').addEventListener('input', demPH);
+  $('#ph-bat').addEventListener('change', veBat);
+  $('#ph-tai-lai').addEventListener('click', layPH);
+  $('#ph-luu').addEventListener('click', function () {
+    var bat = $('#ph-bat').checked;
+    api('/api/phu-huynh', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ viec: 'luu', ds: $('#ph-ds').value, bat: bat }) }).then(function (d) {
+      vePH(d);
+      $('#ph-bo').innerHTML = d.bo && d.bo.length ? '<p class="ph-bo"><b>Các dòng này không có số điện thoại đúng nên chưa lưu:</b><br>' + d.bo.map(L.esc).join('<br>') + '</p>' : '';
+      if (bat && !d.bat) bao('Danh sách đang trống nên chưa bật đăng nhập.', 5000);
+      else bao(d.bat ? 'Đã lưu ' + d.ds.length + ' số. Bài tập và Tài liệu giờ cần đăng nhập (khoảng 1 phút là áp dụng).' : 'Đã lưu ' + d.ds.length + ' số. Đăng nhập đang tắt, ai cũng xem được.', 6000);
+    }).catch(function (er) { bao(er.message, 5000); });
   });
 
   function layDs() {

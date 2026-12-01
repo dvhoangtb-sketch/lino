@@ -22,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Noto+Sans+JP:wght@500;700&family=Noto+Serif:ital,wght@1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="scrollcraft.css?v=202611182330">
-<link rel="stylesheet" href="site.css?v=202611182330">
+<link rel="stylesheet" href="scrollcraft.css?v=202612011200">
+<link rel="stylesheet" href="site.css?v=202612011200">
 <script>document.documentElement.classList.add('js');</script>
 <style>
   body { background: var(--paper); }
@@ -212,18 +212,34 @@
   </section>
 </main>
 
-<script src="chinh-sua/ap-dung.js?v=202611182330"></script>
-<script src="trang-tri.js?v=202611182330"></script>
-<script src="data/tai-lieu.js?v=202611182330"></script>
-<script src="data/cau-hinh.js?v=202611182330"></script>
+<script src="chinh-sua/ap-dung.js?v=202612011200"></script>
+<script src="trang-tri.js?v=202612011200"></script>
+<script src="dang-nhap-ph.js?v=202612011200"></script>
+<script src="data/tai-lieu.js?v=202612011200"></script>
+<script src="data/cau-hinh.js?v=202612011200"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="scrollcraft.js?v=202611182330"></script>
-<script src="site.js?v=202611182330"></script>
-<script src="thanh-cong-cu.js?v=202611182330"></script>
+<script src="scrollcraft.js?v=202612011200"></script>
+<script src="site.js?v=202612011200"></script>
+<script src="thanh-cong-cu.js?v=202612011200"></script>
 <script>
 ScrollCraft.mount(document.body);
+/* parent login: while the owner has it on, the library comes only after a listed phone number */
+(function () {
+  var P = window.LinoPH; if (!P) return;
+  var sc = document.querySelector('.lib .sc-wrap');
+  var chip = document.createElement('p'); chip.className = 'ph-dn'; chip.hidden = true;
+  sc.insertBefore(chip, sc.firstChild);
+  if (window.LINO_CAN_DN) {
+    document.getElementById('tools').hidden = true;
+    var o = document.createElement('div'); sc.insertBefore(o, chip.nextSibling);
+    P.hop(o, function () { location.reload(); }, 'tài liệu kèm con ở nhà');
+    return;
+  }
+  P.trangThai().then(function (t) { if (t.bat) P.chip(chip, t.dn); });
+})();
 (function () {
   var DOCS = window.LINO_DOCS || [];
+  if (window.LINO_CAN_DN) return;
   var AGE = { '3-5': '3 đến 5 tuổi', '6-10': '6 đến 10 tuổi', '11-15': '11 đến 15 tuổi', 'nhat': 'Tiếng Nhật' };
   var SPEAK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   var PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';

@@ -146,3 +146,60 @@ export function timMuc(d, id) {
   }
   return null;
 }
+
+/* ------------------------------------------------------------------ parent login
+   The owner keeps a list of parents' phone numbers in KV "phu-huynh":
+     { bat: true|false, ds: [{ s: '0912345678', g: 'note' }], luc }
+   While bat is on, homework (list and files) and the Tài liệu library need a
+   login. A parent types their phone; if it is on the list the browser gets a
+   signed cookie "lino_ph" (same key as lino_ve). Every check also looks the
+   number up again, so taking a number off the list logs that parent out. */
+export const PH_TOI_DA = 3000;
+export function chuanSdt(v) {
+  let s = String(v == null ? '' : v).replace(/\D/g, '');
+  if (s.indexOf('84') === 0 && s.length === 11) s = '0' + s.slice(2);
+  if (s.length === 9 && s[0] !== '0') s = '0' + s; /* Excel drops the leading 0 */
+  return /^0[35789]\d{8}$/.test(s) ? s : '';
+}
+export function anSdt(s) { return s ? s.slice(0, 4) + ' *** ' + s.slice(-3) : ''; }
+export async function docPH(env) {
+  let d = null;
+  try { d = JSON.parse((await env.TEP.get('phu-huynh')) || 'null'); } catch (e) { d = null; }
+  d = d && typeof d === 'object' ? d : {};
+  return { bat: !!d.bat, ds: Array.isArray(d.ds) ? d.ds : [], luc: d.luc || 0 };
+}
+export async function kyDN(env, sdt) {
+  const body = b64u(enc.encode(JSON.stringify({ p: sdt, e: Date.now() + 180 * 864e5 })));
+  const sig = await crypto.subtle.sign('HMAC', await khoaKy(env), enc.encode(body));
+  return body + '.' + b64u(sig);
+}
+export function cookieDN(v) {
+  return 'lino_ph=' + (v || '') + '; Path=/; Max-Age=' + (v ? 180 * 86400 : 0) + '; HttpOnly; Secure; SameSite=Lax';
+}
+async function sdtTuCookie(env, request) {
+  const c = request.headers.get('Cookie') || '';
+  const m = c.match(/(?:^|;\s*)lino_ph=([\w-]+\.[\w-]+)/);
+  if (!m) return '';
+  try {
+    const [body, sig] = m[1].split('.');
+    if (!(await crypto.subtle.verify('HMAC', await khoaKy(env), tuB64u(sig), enc.encode(body)))) return '';
+    const d = JSON.parse(new TextDecoder().decode(tuB64u(body)));
+    return d && typeof d.p === 'string' && d.e > Date.now() ? d.p : '';
+  } catch (e) {
+    return '';
+  }
+}
+/* { bat, sdt, ghi }: sdt is the logged-in parent's number ('' when not) */
+export async function trangThaiPH(env, request, ph) {
+  ph = ph || await docPH(env);
+  const s = await sdtTuCookie(env, request);
+  const muc = s ? ph.ds.find((x) => x.s === s) : null;
+  return { bat: ph.bat, sdt: muc ? s : '', ghi: muc ? muc.g || '' : '' };
+}
+/* true when this request may not see homework / the library */
+export async function biKhoaPH(env, request) {
+  if (!env.TEP) return false;
+  const ph = await docPH(env);
+  if (!ph.bat) return false;
+  return !(await trangThaiPH(env, request, ph)).sdt;
+}

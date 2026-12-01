@@ -18,7 +18,8 @@
     "/tep/*",
     "/lo-trinh",
     "/lo-trinh.html",
-    "/api/*"
+    "/api/*",
+    "/data/tai-lieu.js"
   ],
   "exclude": []
 }

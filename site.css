@@ -412,3 +412,24 @@ html.xa-mo { overflow: hidden; }
 .dock__dich.is-dang svg { animation: dich-xoay 1.1s linear infinite; }
 @keyframes dich-xoay { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .dock__dich.is-dang svg { animation-duration: 3s; } }
+
+/* ------------------------------------------------- parent login (dang-nhap-ph.js) */
+.ph-hop { max-width: 520px; margin: clamp(0.5rem, 3vw, 2rem) auto; padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 28px; background: #fff; text-align: center;
+  box-shadow: 0 30px 60px -40px hsl(352 55% 18% / 0.45), inset 0 0 0 1px color-mix(in srgb, var(--sc-ink) 8%, transparent); }
+.ph-hop__o { display: inline-grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--blush); color: var(--red); margin-bottom: 12px; }
+.ph-hop__o svg { width: 26px; height: 26px; }
+.ph-hop h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); text-wrap: balance; }
+.ph-hop > p { margin-top: 8px; color: var(--sc-ink-soft); line-height: 1.55; text-wrap: pretty; }
+.ph-hop__o-nhap { display: block; margin-top: 18px; }
+.ph-hop input { width: 100%; min-height: 54px; padding: 0 18px; border: 0; border-radius: 16px; background: var(--paper); color: var(--sc-ink); text-align: center;
+  font: 700 1.25rem/1 var(--sc-font-text); letter-spacing: 0.04em; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sc-ink) 12%, transparent); }
+.ph-hop input:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--red); }
+.ph-hop input::placeholder { font-weight: 500; color: color-mix(in srgb, var(--sc-ink) 40%, transparent); letter-spacing: 0; }
+.ph-hop .btn { width: 100%; min-height: 52px; margin-top: 10px; font-size: 1.05rem; }
+.ph-hop .btn:disabled { opacity: 0.75; cursor: progress; }
+.ph-hop__loi { min-height: 1.4em; margin-top: 10px !important; color: var(--red-deep, #b3121f) !important; font-weight: 600; }
+.ph-hop__loi:empty { min-height: 0; margin-top: 0 !important; }
+.ph-hop__ghi { margin-top: 14px !important; font-size: 0.9rem; }
+.ph-hop__ghi a { color: var(--red); font-weight: 700; }
+.ph-dn { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 var(--sc-4); font-size: 0.88rem; color: #13803D; font-weight: 600; }
+.ph-dn button { border: 0; background: none; padding: 0; color: var(--sc-ink-soft); font: inherit; text-decoration: underline; cursor: pointer; }

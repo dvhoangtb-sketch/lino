@@ -1,4 +1,5 @@
 import { lamSach, taoCss, linkFont, trangCua } from '../chinh-sua/tao-css.js';
+import { biKhoaPH } from '../chinh-sua/tep-chung.js';
 
 /* Lino: writes the owner's saved design (colours, fonts, brightness, moved or
    hidden elements) into each HTML page before it leaves Cloudflare, so a
@@ -7,6 +8,22 @@ import { lamSach, taoCss, linkFont, trangCua } from '../chinh-sua/tao-css.js';
 export async function onRequest(ctx) {
   var request = ctx.request, env = ctx.env;
   var url = new URL(request.url);
+  /* the Tài liệu library is for listed parents while the owner has login switched on */
+  if (url.pathname === '/data/tai-lieu.js') {
+    var khoa = false;
+    try { khoa = await biKhoaPH(env, request); } catch (e) { khoa = false; }
+    if (khoa) {
+      return new Response('window.LINO_DOCS=[];window.LINO_CAN_DN=true;', {
+        headers: { 'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-store' }
+      });
+    }
+    var h0 = new Headers(request.headers);
+    h0.delete('If-None-Match'); h0.delete('If-Modified-Since');
+    var tl = await ctx.next(new Request(request, { headers: h0 }));
+    var r0 = new Response(tl.body, tl);
+    r0.headers.set('cache-control', 'no-store');
+    return r0;
+  }
   if (request.method !== 'GET' || url.pathname.indexOf('/api/') === 0 || url.pathname.indexOf('/tep/') === 0 || !env.GIAO_DIEN) return ctx.next();
 
   var raw = null;

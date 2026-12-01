@@ -21,8 +21,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Noto+Serif:ital,wght@1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="scrollcraft.css?v=202611182330">
-<link rel="stylesheet" href="site.css?v=202611182330">
+<link rel="stylesheet" href="scrollcraft.css?v=202612011200">
+<link rel="stylesheet" href="site.css?v=202612011200">
 <script>document.documentElement.classList.add('js');</script>
 <style>
   body { background: var(--paper); }
@@ -181,6 +181,7 @@
 
   <section class="bt">
     <div class="sc-wrap">
+      <p class="ph-dn" id="ph-dn" hidden></p>
       <div id="noi-dung"><p class="trong">Đang tải…</p></div>
       <div class="hoi">
         <div>
@@ -194,15 +195,16 @@
   </section>
 </main>
 
-<script src="chinh-sua/ap-dung.js?v=202611182330"></script>
-<script src="trang-tri.js?v=202611182330"></script>
-<script src="tep-chung.js?v=202611182330"></script>
-<script src="mua.js?v=202611182330"></script>
-<script src="data/cau-hinh.js?v=202611182330"></script>
+<script src="chinh-sua/ap-dung.js?v=202612011200"></script>
+<script src="trang-tri.js?v=202612011200"></script>
+<script src="tep-chung.js?v=202612011200"></script>
+<script src="dang-nhap-ph.js?v=202612011200"></script>
+<script src="mua.js?v=202612011200"></script>
+<script src="data/cau-hinh.js?v=202612011200"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="scrollcraft.js?v=202611182330"></script>
-<script src="site.js?v=202611182330"></script>
-<script src="thanh-cong-cu.js?v=202611182330"></script>
+<script src="scrollcraft.js?v=202612011200"></script>
+<script src="site.js?v=202612011200"></script>
+<script src="thanh-cong-cu.js?v=202612011200"></script>
 <script>
 ScrollCraft.mount(document.body);
 (function () {
@@ -268,6 +270,13 @@ ScrollCraft.mount(document.body);
   function tim(id) { return (D.lop[chon] || []).filter(function (m) { return m.id === id; })[0]; }
   function tai() {
     return M.kiemTra().then(function () { return L.lay('bai-tap'); }).then(function (d) {
+      var P = window.LinoPH, chip = document.getElementById('ph-dn'), khung = document.getElementById('lop-chon');
+      if (d && d.can_dn && P) {
+        khung.hidden = true; P.chip(chip, '');
+        P.hop(el, function () { khung.hidden = false; tai(); }, 'bài tập về nhà');
+        return;
+      }
+      if (P) P.trangThai().then(function (t) { if (t.bat) P.chip(chip, t.dn); });
       D = d || { ten: ['Lớp 1', 'Lớp 2', 'Lớp 3', 'Lớp 4', 'Lớp 5', 'Lớp 6', 'Lớp 7', 'Lớp 8', 'Lớp 9'], lop: {} };
       ve();
     });

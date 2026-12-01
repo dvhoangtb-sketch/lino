@@ -1,4 +1,4 @@
-import { ID, docVe } from '../../chinh-sua/tep-chung.js';
+import { ID, docVe, timMuc, docPH, biKhoaPH } from '../../chinh-sua/tep-chung.js';
 
 /* /tep/<id>/<any-name>          the file (inline for PDF and images)
    /tep/<id>/<name>?tai=1        download
@@ -11,6 +11,21 @@ export async function onRequestGet(ctx) {
   const nho = url.searchParams.get('nho') === '1', tai = url.searchParams.get('tai') === '1';
   const khoa = url.origin + '/tep/' + id + (nho ? '?nho=1' : tai ? '?tai=1' : '');
 
+  /* homework files need a parent login while the owner has it switched on */
+  let rieng = false;
+  if ((await docPH(env)).bat) {
+    let ds = null;
+    try { ds = JSON.parse((await env.TEP.get('bai-tap')) || 'null'); } catch (e) { ds = null; }
+    if (ds && ds.lop && timMuc({ lop: ds.lop }, id)) {
+      rieng = true;
+      if (await biKhoaPH(env, request)) {
+        return new Response('Bài tập này dành cho phụ huynh học viên Lino. Anh chị vào trang Bài tập về nhà và đăng nhập bằng số điện thoại nhé.', {
+          status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }
+        });
+      }
+    }
+  }
+
   /* paid file: only the preview is public; the file needs an unlock cookie */
   const tra = await env.TEP.get('tp:' + id, { cacheTtl: 60 });
   if (tra && !nho) {
@@ -22,7 +37,7 @@ export async function onRequestGet(ctx) {
     }
   }
 
-  const co = tra ? null : await caches.default.match(khoa);
+  const co = tra || rieng ? null : await caches.default.match(khoa);
   if (co) return co;
 
   let r = await env.TEP.getWithMetadata((nho ? 'nho:' : 'tep:') + id, { type: 'arrayBuffer' });
@@ -35,12 +50,12 @@ export async function onRequestGet(ctx) {
   const h = new Headers({
     'content-type': mime,
     'content-disposition': (xem ? 'inline' : 'attachment') + "; filename*=UTF-8''" + encodeURIComponent(m.ten || id),
-    'cache-control': tra && !nho ? 'private, no-store' : 'public, max-age=3600',
+    'cache-control': rieng ? 'private, max-age=600' : tra && !nho ? 'private, no-store' : 'public, max-age=3600',
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'no-referrer'
   });
   if (mime.indexOf('image/') === 0) h.set('content-security-policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'");
   const res = new Response(r.value, { headers: h });
-  if (!tra || nho) ctx.waitUntil(caches.default.put(khoa, res.clone()));
+  if (!rieng && (!tra || nho)) ctx.waitUntil(caches.default.put(khoa, res.clone()));
   return res;
 }
