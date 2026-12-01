@@ -1105,7 +1105,7 @@
   function demSoPH() { var i = $('#so-ph'); i.hidden = !CHO.length; i.textContent = CHO.length; }
   /* parents who asked to join from the login box (also in the Google Sheet, tab "phụ huynh đăng ký tài liệu học") */
   var CHO = [];
-  function veCho() {
+  function veYeuCau() {
     var el = $('#ph-cho');
     if (!CHO.length) { el.innerHTML = ''; return; }
     el.innerHTML = '<div class="ph-cho"><h3>🙋 Phụ huynh xin đăng ký (' + CHO.length + ')</h3><p>Phụ huynh để lại tên và lớp của con. Họ đang <b>xem thử khoảng 60%</b> tài liệu và bài tập. Khi con đã học trải nghiệm, bấm <b>＋ Thêm</b> để đưa vào ô danh sách bên dưới, xong bấm <b>Lưu danh sách</b> là họ xem được toàn bộ. Bấm <b>Xoá</b> thì họ mất cả phần xem thử.</p>' +
@@ -1130,7 +1130,7 @@
       hoi('Xoá yêu cầu của ' + y.ten + ' (' + y.s + ')? Dòng trong Google Sheet vẫn giữ.', 'Xoá').then(function (co) {
         if (!co) return;
         api('/api/phu-huynh', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ viec: 'xoa-cho', sdt: y.s }) })
-          .then(function (d) { CHO = d.cho || []; veCho(); demSoPH(); }).catch(function (er) { bao(er.message); });
+          .then(function (d) { CHO = d.cho || []; veYeuCau(); demSoPH(); }).catch(function (er) { bao(er.message); });
       });
     }
   });
@@ -1138,7 +1138,7 @@
     $('#ph-bat').checked = !!d.bat; veBat();
     $('#ph-ds').value = (d.ds || []).map(function (x) { return x.s + (x.g ? '  ' + x.g : ''); }).join('\n');
     if (baoCao) veBaoCao(baoCao, true); else demPH();
-    if (d.cho) { CHO = d.cho; veCho(); demSoPH(); }
+    if (d.cho) { CHO = d.cho; veYeuCau(); demSoPH(); }
   }
   function layPH() {
     $('#ph-bo').innerHTML = '';
