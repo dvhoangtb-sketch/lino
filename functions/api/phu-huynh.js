@@ -10,9 +10,20 @@ import { json, sach, chuanSdt, tachSo, anSdt, docPH, kyDN, cookieDN, trangThaiPH
 const ZALO = '0789 251 499';
 /* Apps Script "Lino - Nhận đăng ký từ website" (same as data/cau-hinh.js) */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxfE70H65zvqfCgl7QlueiK255sFWwlhfLSKCbbPvhAYLeih4AeEfDGlGCWbYsxbS7r/exec';
-const CHO_TOI_DA = 500;
+/* each request is its own KV key "ph-cho:<number>" with the details in its
+   metadata, so two parents writing at the same moment never overwrite each other */
 async function docCho(env) {
-  try { const a = JSON.parse((await env.TEP.get('ph-cho')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  const ds = [];
+  let cursor;
+  do {
+    const r = await env.TEP.list({ prefix: 'ph-cho:', cursor });
+    r.keys.forEach((k) => { if (k.metadata && k.metadata.s) ds.push(k.metadata); });
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor && ds.length < 1000);
+  return ds.sort((a, b) => b.luc - a.luc);
+}
+async function boCho(env, so) {
+  await Promise.all(so.map((s) => env.TEP.delete('ph-cho:' + s)));
 }
 
 export async function onRequestGet({ request, env }) {
@@ -95,9 +106,8 @@ export async function onRequestPost({ request, env }) {
     if (n >= 6) return json({ loi: 'Anh chị đã gửi nhiều lần. Lino sẽ liên hệ sớm, hoặc anh chị nhắn Zalo ' + ZALO + ' nhé.' }, 429);
     await env.TEP.put(rl, String(n + 1), { expirationTtl: 3600 });
 
-    const cho = await docCho(env);
     const moi = { s, ten, lop, luc: Date.now() };
-    await env.TEP.put('ph-cho', JSON.stringify([moi].concat(cho.filter((x) => x.s !== s)).slice(0, CHO_TOI_DA)));
+    await env.TEP.put('ph-cho:' + s, '1', { metadata: moi, expirationTtl: 90 * 86400 });
 
     /* the owner's Apps Script; skipped on a local test server so no test rows reach the real Sheet */
     let sheet = false;
@@ -116,9 +126,8 @@ export async function onRequestPost({ request, env }) {
     const loi = await kiemTra(request, env);
     if (loi) return loi;
     const s = chuanSdt(b.sdt);
-    const cho = (await docCho(env)).filter((x) => x.s !== s);
-    await env.TEP.put('ph-cho', JSON.stringify(cho));
-    return json({ cho });
+    await boCho(env, [s]);
+    return json({ cho: (await docCho(env)).filter((x) => x.s !== s) });
   }
 
   if (b.viec === 'luu') {
@@ -130,9 +139,9 @@ export async function onRequestPost({ request, env }) {
     await env.TEP.put('phu-huynh', JSON.stringify(d));
     /* requests whose number is now on the list are done */
     const co = new Set(ds.map((x) => x.s));
-    const cho = (await docCho(env)).filter((x) => !co.has(x.s));
-    await env.TEP.put('ph-cho', JSON.stringify(cho));
-    return json(Object.assign({ bo, trung, cho }, d));
+    const tatCa = await docCho(env);
+    await boCho(env, tatCa.filter((x) => co.has(x.s)).map((x) => x.s));
+    return json(Object.assign({ bo, trung, cho: tatCa.filter((x) => !co.has(x.s)) }, d));
   }
 
   return json({ loi: 'Không có việc này.' }, 400);
