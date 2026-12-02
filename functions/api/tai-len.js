@@ -1,5 +1,5 @@
 import { kiemTra } from '../../chinh-sua/xac-thuc.js';
-import { json, doc, ghi, danhSach, sach, nhanDang, moiId, TOI_DA, gia, timMuc } from '../../chinh-sua/tep-chung.js';
+import { json, doc, ghi, danhSach, sach, nhanDang, moiId, TOI_DA, gia, timMuc, luuTep } from '../../chinh-sua/tep-chung.js';
 
 /* POST multipart (password): k, lop (homework), ten, ghi, w, h, file, nho */
 export async function onRequestPost({ request, env }) {
@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env }) {
     const tb = await t.arrayBuffer();
     const tl = nhanDang(tb, t.name);
     if (!tl || (tl.kieu !== 'pdf' && tl.kieu !== 'anh')) return json({ loi: 'Bản xem thử không đúng.' }, 415);
-    await env.TEP.put('thu:' + thuId, tb, { metadata: { mime: tl.mime, ten: o.m.tep || thuId } });
+    await luuTep(env, 'thu', thuId, tb, tl.mime, o.m.tep || thuId);
     o.m.thu = 1;
     const n = Math.round(Number(f.get('trang')));
     if (n > 0 && n < 1000) o.m.trang = n;
@@ -44,14 +44,14 @@ export async function onRequestPost({ request, env }) {
 
   const id = moiId();
   const tenTep = sach(tep.name, 100).replace(/[\\/:*?"|]/g, '-') || ('tep.' + loai.duoi);
-  await env.TEP.put('tep:' + id, buf, { metadata: { mime: loai.mime, ten: tenTep } });
+  const kho = await luuTep(env, 'tep', id, buf, loai.mime, tenTep);
 
   let coNho = false;
   const nho = f.get('nho');
   if ((loai.kieu === 'anh' || loai.kieu === 'pdf') && nho && typeof nho !== 'string' && nho.size < 1024 * 1024) {
     const nb = await nho.arrayBuffer();
     const nl = nhanDang(nb, nho.name);
-    if (nl && nl.kieu === 'anh') { await env.TEP.put('nho:' + id, nb, { metadata: { mime: nl.mime, ten: tenTep } }); coNho = true; }
+    if (nl && nl.kieu === 'anh') { await luuTep(env, 'nho', id, nb, nl.mime, tenTep); coNho = true; }
   }
 
   const muc = {
@@ -62,6 +62,7 @@ export async function onRequestPost({ request, env }) {
   const w = Math.round(Number(f.get('w'))), h = Math.round(Number(f.get('h')));
   if (w > 0 && h > 0 && w < 20000 && h < 20000) { muc.w = w; muc.h = h; }
   if (coNho) muc.nho = 1;
+  if (kho === 'r2') muc.kho = 'r2';
   const g = k === 'bai-tap' ? gia(f.get('gia')) : 0;
   if (g > 0) { muc.gia = g; await env.TEP.put('tp:' + id, String(g)); }
   ds.unshift(muc);

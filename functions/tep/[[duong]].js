@@ -1,5 +1,5 @@
 import { kiemTra } from '../../chinh-sua/xac-thuc.js';
-import { ID, docVe, timMuc, docPH, quyenPH } from '../../chinh-sua/tep-chung.js';
+import { ID, docVe, timMuc, docPH, quyenPH, layTep } from '../../chinh-sua/tep-chung.js';
 
 /* /tep/<id>/<any-name>          the file (inline for PDF and images)
    /tep/<id>/<name>?tai=1        download
@@ -30,12 +30,11 @@ export async function onRequestGet(ctx) {
         if (o.m.kieu !== 'pdf' && o.m.kieu !== 'anh') return chu('Bài tập này mở khi con đăng ký học trải nghiệm tại Lino. Anh chị gọi hoặc nhắn Zalo 0789 251 499 nhé.');
         if (nho && o.m.kieu === 'pdf' && o.m.trang > 1 && o.m.nho) thuNho = true;
         else {
-          const t = await env.TEP.getWithMetadata('thu:' + id, { type: 'arrayBuffer' });
-          if (!t.value) return chu('Bản xem thử của bài này đang được chuẩn bị. Anh chị quay lại sau ít phút nhé.');
-          const tm = t.metadata || {};
-          return new Response(t.value, { headers: {
-            'content-type': tm.mime || 'application/octet-stream',
-            'content-disposition': (tai ? 'attachment' : 'inline') + "; filename*=UTF-8''" + encodeURIComponent('xem-thu-' + (tm.ten || id)),
+          const t = await layTep(env, 'thu', id);
+          if (!t) return chu('Bản xem thử của bài này đang được chuẩn bị. Anh chị quay lại sau ít phút nhé.');
+          return new Response(t.body, { headers: {
+            'content-type': t.mime || 'application/octet-stream',
+            'content-disposition': (tai ? 'attachment' : 'inline') + "; filename*=UTF-8''" + encodeURIComponent('xem-thu-' + (t.ten || id)),
             'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer'
           } });
         }
@@ -57,22 +56,21 @@ export async function onRequestGet(ctx) {
   const co = tra || rieng ? null : await caches.default.match(khoa);
   if (co) return co;
 
-  let r = await env.TEP.getWithMetadata((nho ? 'nho:' : 'tep:') + id, { type: 'arrayBuffer' });
-  if (!r.value && nho && !tra && !thuNho) r = await env.TEP.getWithMetadata('tep:' + id, { type: 'arrayBuffer' });
-  if (!r.value) return new Response('File này không còn nữa.', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  let r = await layTep(env, nho ? 'nho' : 'tep', id);
+  if (!r && nho && !tra && !thuNho) r = await layTep(env, 'tep', id);
+  if (!r) return new Response('File này không còn nữa.', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
-  const m = r.metadata || {};
-  const mime = m.mime || 'application/octet-stream';
+  const mime = r.mime || 'application/octet-stream';
   const xem = !tai && (mime === 'application/pdf' || mime.indexOf('image/') === 0);
   const h = new Headers({
     'content-type': mime,
-    'content-disposition': (xem ? 'inline' : 'attachment') + "; filename*=UTF-8''" + encodeURIComponent(m.ten || id),
+    'content-disposition': (xem ? 'inline' : 'attachment') + "; filename*=UTF-8''" + encodeURIComponent(r.ten || id),
     'cache-control': rieng ? 'private, no-store' : tra && !nho ? 'private, no-store' : 'public, max-age=3600',
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'no-referrer'
   });
   if (mime.indexOf('image/') === 0) h.set('content-security-policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'");
-  const res = new Response(r.value, { headers: h });
+  const res = new Response(r.body, { headers: h });
   if (!rieng && (!tra || nho)) ctx.waitUntil(caches.default.put(khoa, res.clone()));
   return res;
 }

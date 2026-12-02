@@ -1,5 +1,5 @@
 import { kiemTra } from '../../chinh-sua/xac-thuc.js';
-import { json, doc, ghi, danhSach, sach, ID, SO_LOP, tenLopGoc, gia, ytId, moiId, docVe, quyenPH } from '../../chinh-sua/tep-chung.js';
+import { json, doc, ghi, danhSach, sach, ID, SO_LOP, tenLopGoc, gia, ytId, moiId, docVe, quyenPH, xoaTep } from '../../chinh-sua/tep-chung.js';
 
 /* GET  ?k=chung-nhan | bai-tap   the public lists. Paid items the visitor has
         not unlocked come without their video id and with mo: false.
@@ -162,10 +162,8 @@ export async function onRequestPost({ request, env }) {
   } else if (b.viec === 'xoa') {
     const x = ds.splice(i, 1)[0];
     if (x.kieu !== 'video' && x.kieu !== 'link') {
-      await env.TEP.delete('tep:' + x.id);
-      if (x.thu) await env.TEP.delete('thu:' + x.id);
-      if (x.nho) await env.TEP.delete('nho:' + x.id);
-      await env.TEP.delete('tp:' + x.id);
+      await xoaTep(env, x);
+      if (x.gia > 0) await env.TEP.delete('tp:' + x.id);
       try {
         const goc = new URL(request.url).origin;
         for (const q of ['', '?nho=1', '?tai=1']) await caches.default.delete(goc + '/tep/' + x.id + q);

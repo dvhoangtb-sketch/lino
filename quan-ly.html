@@ -212,6 +212,12 @@
     <button type="button" role="tab" data-tab="phu-huynh" aria-selected="false">👨‍👩‍👧 Phụ huynh<i id="so-ph" hidden></i></button>
   </div>
 
+  <section class="o" id="o-kho" hidden>
+    <h2>Kho lưu file</h2>
+    <p class="huong" id="kho-ghi"></p>
+    <div class="hang"><button class="btn" type="button" id="kho-chuyen" hidden>Chuyển file cũ sang R2</button></div>
+  </section>
+
   <section class="o" id="o-lop">
     <h2>Chọn lớp</h2>
     <p>File anh tải lên sẽ hiện ở lớp đang chọn.</p>
@@ -1166,8 +1172,44 @@
     });
   }
 
+  /* ---------------------------------------------------------- file store (R2) */
+  function veKho(j) {
+    var o = $('#o-kho'), ghi = $('#kho-ghi'), nut = $('#kho-chuyen');
+    if (!j) { o.hidden = true; return; }
+    if (!j.r2) {
+      o.hidden = false; nut.hidden = true;
+      ghi.innerHTML = 'Web <b>chưa nối kho R2</b>, file mới vẫn lưu ở KV (tối đa 1 GB cho cả web). Anh nối kho R2 tên <b>KHO</b> trên Cloudflare rồi tải lại trang này.';
+      return;
+    }
+    if (j.con > 0) {
+      o.hidden = false; nut.hidden = false; nut.disabled = false;
+      ghi.innerHTML = 'File mới đã lưu vào kho R2 (10 GB miễn phí). Còn <b>' + j.con + (j.het ? '' : '+') + '</b> file cũ (gồm cả ảnh thu nhỏ và bản xem thử) đang ở KV. Bấm nút để chuyển sang R2. Trong lúc chuyển, phụ huynh vẫn xem file bình thường.';
+      return;
+    }
+    o.hidden = true;
+  }
+  function xemKho() { return api('/api/chuyen-kho').then(veKho).catch(function () { veKho(null); }); }
+  $('#kho-chuyen').addEventListener('click', function () {
+    var nut = this, ghi = $('#kho-ghi'), da = 0, doi = 0;
+    nut.disabled = true;
+    (function buoc() {
+      ghi.textContent = 'Đang chuyển… đã xong ' + da + ' file. Anh đừng đóng trang.';
+      api('/api/chuyen-kho', { method: 'POST' }).then(function (j) {
+        da += j.chuyen;
+        if (j.chuyen > 0) { doi = 0; return buoc(); }
+        if (j.cho > 0 && doi < 8) {
+          doi++; ghi.textContent = 'Đã xong ' + da + ' file. Cloudflare đang cập nhật danh sách, đợi 20 giây rồi chuyển tiếp…';
+          return setTimeout(buoc, 20000);
+        }
+        bao('Đã chuyển ' + da + ' file sang R2.', 5000);
+        xemKho();
+      }).catch(function (er) { ghi.textContent = er.message; nut.disabled = false; });
+    })();
+  });
+
   (mk ? fetch('/api/dang-nhap', { method: 'POST', headers: { 'X-Mat-Khau': encodeURIComponent(mk) } }).then(function (r) { if (!r.ok) { mk = ''; } }).catch(function () {}) : Promise.resolve())
     .then(function () { return mk ? null : dangNhap(); })
+    .then(function () { xemKho(); })
     .then(layDs)
     .then(function () { if (tab !== 'phu-huynh') api('/api/phu-huynh').then(function (d) { CHO = d.cho || []; demSoPH(); }).catch(function () {}); })
     .then(function () { if (tab !== 'don') api('/api/don-ql').then(function (j) { DON = j.don || []; demCho(); }).catch(function () {}); });

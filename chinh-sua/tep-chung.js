@@ -1,7 +1,12 @@
 /* Lino: shared rules for the owner's uploaded files (certificates and
-   homework). Cloudflare Functions only. Files live in KV namespace TEP:
-     tep:<id>      the file itself (metadata: mime, name)
-     nho:<id>      a small preview for images
+   homework). Cloudflare Functions only.
+   The files themselves live in the R2 bucket bound as KHO (10 GB free):
+     tep/<id>      the file itself (contentType; customMetadata.ten = name)
+     nho/<id>      a small preview for images and PDFs
+     thu/<id>      the trial copy (last 40% blurred) for trial parents
+   Files uploaded before R2 sit in KV TEP as "tep:<id>" / "nho:<id>" / "thu:<id>" (metadata:
+   mime, ten) and are still read from there until /quan-ly moves them.
+   Lists and settings stay in KV namespace TEP:
      chung-nhan    { ds: [item] }                       newest first
      bai-tap       { ten: [9 class names], lop: { "1": [item], ... } }
    Only PDF, JPEG, PNG, WebP, GIF and Word/Excel/PowerPoint (.docx .xlsx .pptx)
@@ -61,6 +66,50 @@ export async function doc(env, k) {
 
 export async function ghi(env, k, d) {
   await env.TEP.put(k, JSON.stringify(d));
+}
+
+/* ------------------------------------------------------------------ file store
+   loai is 'tep' (the file), 'nho' (its preview) or 'thu' (trial copy). Without the KHO binding the
+   site keeps working on KV alone, as before. */
+export async function luuTep(env, loai, id, buf, mime, ten) {
+  if (env.KHO) {
+    await env.KHO.put(loai + '/' + id, buf, {
+      httpMetadata: { contentType: mime },
+      customMetadata: { ten: encodeURIComponent(ten) }
+    });
+    return 'r2';
+  }
+  await env.TEP.put(loai + ':' + id, buf, { metadata: { mime, ten } });
+  return 'kv';
+}
+
+/* { body, mime, ten } or null; R2 first, then the old KV copy */
+export async function layTep(env, loai, id) {
+  if (env.KHO) {
+    const o = await env.KHO.get(loai + '/' + id);
+    if (o) {
+      let ten = '';
+      try { ten = decodeURIComponent((o.customMetadata || {}).ten || ''); } catch (e) { ten = ''; }
+      return { body: o.body, mime: (o.httpMetadata || {}).contentType, ten };
+    }
+  }
+  if (!env.TEP) return null;
+  const r = await env.TEP.getWithMetadata(loai + ':' + id, { type: 'arrayBuffer' });
+  if (!r.value) return null;
+  const m = r.metadata || {};
+  return { body: r.value, mime: m.mime, ten: m.ten };
+}
+
+/* removes an item's file and preview wherever they are. Items uploaded
+   straight to R2 carry kho: 'r2', so no KV delete is spent on them
+   (the free plan allows 1,000 KV deletes a day). */
+export async function xoaTep(env, m) {
+  if (env.KHO) await env.KHO.delete(['tep/' + m.id, 'nho/' + m.id, 'thu/' + m.id]);
+  if (m.kho !== 'r2') {
+    await env.TEP.delete('tep:' + m.id);
+    if (m.nho) await env.TEP.delete('nho:' + m.id);
+    if (m.thu) await env.TEP.delete('thu:' + m.id);
+  }
 }
 
 /* the list an item lives in; lop is 1..9 for homework */
