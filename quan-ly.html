@@ -396,7 +396,9 @@
   }
   $('#thoat').addEventListener('click', function () {
     try { sessionStorage.removeItem('gd-mk'); sessionStorage.removeItem('gd-sua'); } catch (e) {}
-    location.href = '/';
+    /* also drop the owner pass that lets this browser open homework files */
+    var di = function () { location.href = '/'; };
+    fetch('/api/dang-nhap', { method: 'DELETE', keepalive: true }).then(di, di);
   });
 
   /* ---------------------------------------------------------- tabs & classes */

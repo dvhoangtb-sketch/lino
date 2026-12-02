@@ -1,5 +1,5 @@
 import { kiemTra } from '../../chinh-sua/xac-thuc.js';
-import { ID, docVe, timMuc, docPH, quyenPH, layTep } from '../../chinh-sua/tep-chung.js';
+import { ID, docVe, timMuc, docPH, quyenPH, layTep, laQL } from '../../chinh-sua/tep-chung.js';
 
 /* /tep/<id>/<any-name>          the file (inline for PDF and images)
    /tep/<id>/<name>?tai=1        download
@@ -12,6 +12,14 @@ export async function onRequestGet(ctx) {
   const nho = url.searchParams.get('nho') === '1', tai = url.searchParams.get('tai') === '1';
   const khoa = url.origin + '/tep/' + id + (nho ? '?nho=1' : tai ? '?tai=1' : '');
 
+  /* the owner sees every file: /quan-ly's own fetches send the password,
+     its <img> and links carry the owner pass cookie (worked out only when needed) */
+  let ql = null;
+  const laQuanLy = async () => {
+    if (ql === null) ql = request.headers.get('X-Mat-Khau') ? !(await kiemTra(request, env)) : await laQL(env, request);
+    return ql;
+  };
+
   /* homework files need a parent login while the owner has it switched on */
   let rieng = false, thuNho = false;
   if ((await docPH(env)).bat) {
@@ -20,9 +28,7 @@ export async function onRequestGet(ctx) {
     const o = ds && ds.lop ? timMuc({ lop: ds.lop }, id) : null;
     if (o) {
       rieng = true;
-      /* the owner's /quan-ly fetches files with the password (to make trial copies) */
-      const quanLy = request.headers.get('X-Mat-Khau') ? !(await kiemTra(request, env)) : false;
-      const quyen = quanLy ? 'du' : await quyenPH(env, request);
+      const quyen = (await laQuanLy()) ? 'du' : await quyenPH(env, request);
       const chu = (t) => new Response(t, { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
       if (!quyen) return chu('Bài tập này dành cho phụ huynh học viên Lino. Anh chị vào trang Bài tập về nhà và đăng nhập bằng số điện thoại nhé.');
       /* trial parents get the copy with the last 40% blurred; a paid item keeps its own lock below */
@@ -46,7 +52,7 @@ export async function onRequestGet(ctx) {
   const tra = await env.TEP.get('tp:' + id, { cacheTtl: 60 });
   if (tra && !nho) {
     const mo = await docVe(env, request);
-    if (!mo.has(id)) {
+    if (!mo.has(id) && !(await laQuanLy())) {
       return new Response('Tài liệu này cần mở khoá. Anh chị vào trang Bài tập về nhà để mở khoá nhé.', {
         status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }
       });

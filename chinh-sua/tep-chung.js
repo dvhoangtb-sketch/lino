@@ -256,6 +256,42 @@ export async function kyDN(env, sdt, het) {
 export function cookieDN(v) {
   return 'lino_ph=' + (v || '') + '; Path=/; Max-Age=' + (v ? PH_HAN / 1000 : 0) + '; HttpOnly; Secure; SameSite=Lax';
 }
+/* ------------------------------------------------------------------ owner pass
+   /quan-ly shows the owner's homework through plain <img> and <a> links, which
+   cannot carry the password header, so with parent login on (or a paid item)
+   /tep refused the owner too. Logging in (/api/dang-nhap) now also gives a
+   signed 12-hour cookie "lino_ql", sent only to /tep/, that /tep accepts as
+   the owner. It opens files and nothing else: every change still needs the
+   password. A hash of the password is signed in, so a new password ends
+   every old pass. */
+export const QL_HAN = 12 * 3600 * 1000;
+async function dauMK(env) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('lino-ql:' + (env.MAT_KHAU_CHINH_SUA || ''))));
+  return b64u(h.slice(0, 9));
+}
+export async function kyQL(env) {
+  const body = b64u(enc.encode(JSON.stringify({ q: await dauMK(env), e: Date.now() + QL_HAN })));
+  const sig = await crypto.subtle.sign('HMAC', await khoaKy(env), enc.encode(body));
+  return body + '.' + b64u(sig);
+}
+export function cookieQL(v) {
+  return 'lino_ql=' + (v || '') + '; Path=/tep/; Max-Age=' + (v ? QL_HAN / 1000 : 0) + '; HttpOnly; Secure; SameSite=Strict';
+}
+export async function laQL(env, request) {
+  const c = request.headers.get('Cookie') || '';
+  const m = c.match(/(?:^|;\s*)lino_ql=([\w-]+\.[\w-]+)/);
+  if (!m || !env.MAT_KHAU_CHINH_SUA) return false;
+  try {
+    const [body, sig] = m[1].split('.');
+    if (!(await crypto.subtle.verify('HMAC', await khoaKy(env), tuB64u(sig), enc.encode(body)))) return false;
+    const d = JSON.parse(new TextDecoder().decode(tuB64u(body)));
+    const now = Date.now();
+    return !!d && d.e > now && d.e <= now + QL_HAN + 60000 && d.q === (await dauMK(env));
+  } catch (e) {
+    return false;
+  }
+}
+
 async function sdtTuCookie(env, request) {
   const c = request.headers.get('Cookie') || '';
   const m = c.match(/(?:^|;\s*)lino_ph=([\w-]+\.[\w-]+)/);
