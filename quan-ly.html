@@ -27,6 +27,16 @@
   .o h2 { font-size: 1.3rem; margin-bottom: 4px; }
   .o > p { color: var(--sc-ink-soft); margin-bottom: 14px; line-height: 1.5; }
 
+  .kho-dung { margin-bottom: 12px; padding: 12px 16px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc-ink) 7%, transparent); }
+  .kho-dung__dong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .kho-dung__dong span { flex: 1; color: var(--sc-ink-soft); font-size: 0.92rem; }
+  .kho-dung__dong span b { color: var(--sc-ink); }
+  .kho-dung__dong button { border: 0; background: var(--paper); border-radius: 999px; width: 32px; height: 32px; cursor: pointer; font-size: 1rem; }
+  .kho-dung__thanh { margin-top: 8px; height: 10px; border-radius: 999px; background: var(--paper); overflow: hidden; }
+  .kho-dung__thanh i { display: block; height: 100%; min-width: 4px; border-radius: inherit; background: #13A04A; transition: width 400ms ease; }
+  .kho-dung.is-gan .kho-dung__thanh i { background: #F5A400; }
+  .kho-dung.is-day .kho-dung__thanh i { background: var(--red); }
+  .kho-dung small { display: block; margin-top: 6px; color: var(--sc-ink-soft); font-size: 0.8rem; line-height: 1.45; }
   .tab { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 18px; background: #fff; margin-bottom: 16px;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc-ink) 7%, transparent); }
   .tab button { min-height: 50px; border: 0; border-radius: 13px; background: none; cursor: pointer; font: 700 1rem/1.2 var(--sc-font-text); color: var(--sc-ink-soft); }
@@ -204,6 +214,12 @@
       <button type="button" id="thoat">Đăng xuất</button>
     </nav>
   </header>
+
+  <div class="kho-dung" id="kho-dung" hidden>
+    <div class="kho-dung__dong"><b>💾 Kho file (R2)</b><span id="kho-dung-so"></span><button type="button" id="kho-dung-lai" aria-label="Tính lại dung lượng">↻</button></div>
+    <div class="kho-dung__thanh" role="progressbar" aria-label="Dung lượng kho file đã dùng" aria-valuemin="0" aria-valuemax="100"><i id="kho-dung-thanh"></i></div>
+    <small id="kho-dung-chi"></small>
+  </div>
 
   <div class="tab" role="tablist">
     <button type="button" role="tab" data-tab="bai-tap" aria-selected="true">📚 Bài tập về nhà</button>
@@ -1170,6 +1186,7 @@
       D['bai-tap'] = r[0] || { ten: ['Lớp 1', 'Lớp 2', 'Lớp 3', 'Lớp 4', 'Lớp 5', 'Lớp 6', 'Lớp 7', 'Lớp 8', 'Lớp 9'], lop: {} };
       D['chung-nhan'] = r[1] || { ds: [] };
       veTab();
+      xemDungLuong();
       setTimeout(boSungThu, 1500);
     });
   }
@@ -1191,6 +1208,34 @@
     o.hidden = true;
   }
   function xemKho() { return api('/api/chuyen-kho').then(veKho).catch(function () { veKho(null); }); }
+
+  /* ---------------------------------------------------------- storage meter
+     Cloudflare counts 1 GB = 1,000,000,000 bytes (same as its dashboard). */
+  function dl(n) {
+    if (n >= 1e9) return (n / 1e9).toFixed(2).replace('.', ',') + ' GB';
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',') + ' MB';
+    return Math.max(0, Math.round(n / 1e3)) + ' KB';
+  }
+  function xemDungLuong() {
+    var o = $('#kho-dung');
+    return api('/api/dung-luong').then(function (j) {
+      if (!j || !j.r2) { o.hidden = true; return; }
+      var pt = j.dung / j.toi_da * 100, con = Math.max(0, j.toi_da - j.dung);
+      o.hidden = false;
+      o.classList.toggle('is-gan', pt >= 70 && pt < 90);
+      o.classList.toggle('is-day', pt >= 90);
+      $('#kho-dung-so').innerHTML = 'Đã dùng <b>' + dl(j.dung) + '</b> / ' + dl(j.toi_da) + ' miễn phí · Còn lại <b>' + dl(con) + '</b> (' + (pt < 0.1 && pt > 0 ? 'dưới 0,1' : pt.toFixed(1).replace('.', ',')) + '% đã dùng)';
+      $('#kho-dung-thanh').style.width = Math.min(100, pt) + '%';
+      $('#kho-dung-thanh').parentNode.setAttribute('aria-valuenow', Math.round(pt));
+      var t = j.theo || {}, phan = [];
+      if (t.tep) phan.push(t.tep.so + ' file gốc ' + dl(t.tep.dung));
+      if (t.nho) phan.push(t.nho.so + ' ảnh thu nhỏ ' + dl(t.nho.dung));
+      if (t.thu) phan.push(t.thu.so + ' bản xem thử ' + dl(t.thu.dung));
+      $('#kho-dung-chi').textContent = (phan.length ? phan.join(' · ') + '. ' : 'Kho đang trống. ') +
+        (pt >= 90 ? 'Kho sắp đầy: Cloudflare sẽ tính khoảng 0,015 USD mỗi GB vượt mỗi tháng.' : pt >= 70 ? 'Đã dùng khá nhiều, anh xoá bớt bài cũ không cần nữa.' : 'Còn rất nhiều chỗ.');
+    }).catch(function () { o.hidden = true; });
+  }
+  $('#kho-dung-lai').addEventListener('click', function () { $('#kho-dung-so').textContent = 'Đang tính…'; xemDungLuong(); });
   $('#kho-chuyen').addEventListener('click', function () {
     var nut = this, ghi = $('#kho-ghi'), da = 0, doi = 0;
     nut.disabled = true;
