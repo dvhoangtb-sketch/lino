@@ -9,6 +9,10 @@ import { docMangJS } from '../chinh-sua/doc-js.js';
 export async function onRequest(ctx) {
   var request = ctx.request, env = ctx.env;
   var url = new URL(request.url);
+  /* files that only belong in the GitHub repo, not on the website */
+  if (url.pathname === '/CLAUDE.md' || url.pathname.indexOf('/apps-script/') === 0) {
+    return new Response('Không tìm thấy trang.', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  }
   /* the Tài liệu library is for listed parents while the owner has login switched on */
   if (url.pathname === '/data/tai-lieu.js') {
     var quyen = 'mo';

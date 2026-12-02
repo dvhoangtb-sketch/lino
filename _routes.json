@@ -19,7 +19,9 @@
     "/lo-trinh",
     "/lo-trinh.html",
     "/api/*",
-    "/data/tai-lieu.js"
+    "/data/tai-lieu.js",
+    "/CLAUDE.md",
+    "/apps-script/*"
   ],
   "exclude": []
 }
