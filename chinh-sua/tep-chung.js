@@ -15,6 +15,9 @@ import { json } from './xac-thuc.js';
 export { json };
 
 export const SO_LOP = 9;
+/* lists kept as { ds: [item] }: certificates, top picture, photos used on the website, parent reviews */
+export const LOAI_DS = ['chung-nhan', 'trang-tri', 'anh-web', 'phan-hoi'];
+export function loaiDung(k) { return k === 'bai-tap' || LOAI_DS.indexOf(k) >= 0; }
 export const TOI_DA = 20 * 1024 * 1024;
 export const ID = /^[a-z0-9]{8,24}$/;
 
@@ -56,7 +59,7 @@ export function tenLopGoc() {
 export async function doc(env, k) {
   let d = null;
   try { d = JSON.parse((await env.TEP.get(k)) || 'null'); } catch (e) { d = null; }
-  if (k === 'chung-nhan' || k === 'trang-tri') return d && Array.isArray(d.ds) ? d : { ds: [] };
+  if (LOAI_DS.indexOf(k) >= 0) return d && Array.isArray(d.ds) ? d : { ds: [] };
   d = d && typeof d === 'object' ? d : {};
   const ten = Array.isArray(d.ten) && d.ten.length === SO_LOP ? d.ten : tenLopGoc();
   const lop = {};
@@ -114,7 +117,7 @@ export async function xoaTep(env, m) {
 
 /* the list an item lives in; lop is 1..9 for homework */
 export function danhSach(d, k, lop) {
-  if (k === 'chung-nhan' || k === 'trang-tri') return d.ds;
+  if (LOAI_DS.indexOf(k) >= 0) return d.ds;
   const n = Number(lop);
   return n >= 1 && n <= SO_LOP ? d.lop[n] : null;
 }

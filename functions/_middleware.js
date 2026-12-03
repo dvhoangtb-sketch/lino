@@ -1,4 +1,4 @@
-import { lamSach, taoCss, linkFont, trangCua } from '../chinh-sua/tao-css.js';
+import { lamSach, taoCss, linkFont, trangCua, khoaAnh, urlAnh } from '../chinh-sua/tao-css.js';
 import { quyenPH, soMoThu } from '../chinh-sua/tep-chung.js';
 import { docMangJS } from '../chinh-sua/doc-js.js';
 
@@ -59,8 +59,22 @@ export async function onRequest(ctx) {
         e.append((font ? '<link rel="stylesheet" href="' + font + '">' : '') +
           '<style id="gd-style">' + css + '</style><script>window.LINO_GD=' + data + ';</script>', { html: true });
       } })
-      .on('meta[name="theme-color"]', { element: function (e) { if (d.mau && d.mau.chinh) e.setAttribute('content', d.mau.chinh); } })
-      .transform(res);
+      .on('meta[name="theme-color"]', { element: function (e) { if (d.mau && d.mau.chinh) e.setAttribute('content', d.mau.chinh); } });
+    /* photos the owner replaced: send the new address straight away (no flash of the old photo) */
+    if (d.anh) {
+      var doiAnh = function (at) {
+        return { element: function (e) {
+          var v = e.getAttribute(at);
+          var k = v && khoaAnh(v.trim().split(/\s+/)[0]);
+          if (!k || !d.anh[k]) return;
+          e.setAttribute('data-anh-goc', v);
+          e.setAttribute(at, urlAnh(d.anh[k]));
+        } };
+      };
+      out = out.on('img[src]', doiAnh('src')).on('source[srcset]', doiAnh('srcset')).on('video[poster]', doiAnh('poster'))
+        .on('link[rel="preload"][as="image"]', doiAnh('href'));
+    }
+    out = out.transform(res);
     var r = new Response(out.body, out);
     r.headers.delete('etag'); r.headers.delete('last-modified');
     r.headers.set('cache-control', 'no-cache');

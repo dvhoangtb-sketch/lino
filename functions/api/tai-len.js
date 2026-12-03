@@ -1,5 +1,5 @@
 import { kiemTra } from '../../chinh-sua/xac-thuc.js';
-import { json, doc, ghi, danhSach, sach, nhanDang, moiId, TOI_DA, gia, timMuc, luuTep } from '../../chinh-sua/tep-chung.js';
+import { json, doc, ghi, danhSach, sach, nhanDang, moiId, TOI_DA, gia, timMuc, loaiDung, luuTep } from '../../chinh-sua/tep-chung.js';
 
 /* POST multipart (password): k, lop (homework), ten, ghi, w, h, file, nho */
 export async function onRequestPost({ request, env }) {
@@ -30,7 +30,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const k = f.get('k');
-  if (k !== 'chung-nhan' && k !== 'bai-tap' && k !== 'trang-tri') return json({ loi: 'Không có mục này.' }, 400);
+  if (!loaiDung(k)) return json({ loi: 'Không có mục này.' }, 400);
   const tep = f.get('file');
   if (!tep || typeof tep === 'string') return json({ loi: 'Chưa có file.' }, 400);
   if (tep.size > TOI_DA) return json({ loi: 'File lớn quá 20 MB.' }, 413);
@@ -38,6 +38,7 @@ export async function onRequestPost({ request, env }) {
   const loai = nhanDang(buf, tep.name);
   if (!loai) return json({ loi: 'Chỉ nhận ảnh (JPG, PNG, WebP), PDF, Word, Excel, PowerPoint.' }, 415);
 
+  if ((k === 'anh-web' || k === 'phan-hoi') && loai.kieu !== 'anh') return json({ loi: 'Mục này chỉ nhận ảnh (JPG, PNG, WebP).' }, 415);
   const d = await doc(env, k);
   const ds = danhSach(d, k, f.get('lop'));
   if (!ds) return json({ loi: 'Chưa chọn lớp.' }, 400);
@@ -57,8 +58,9 @@ export async function onRequestPost({ request, env }) {
   const muc = {
     id, kieu: loai.kieu, duoi: loai.duoi, tep: tenTep, co: buf.byteLength,
     ten: sach(f.get('ten'), 120) || tenTep.replace(/\.[a-z0-9]+$/i, ''),
-    ghi: sach(f.get('ghi'), 400), luc: Date.now()
+    ghi: sach(f.get('ghi'), k === 'phan-hoi' ? 800 : 400), luc: Date.now()
   };
+  if (k === 'phan-hoi') { muc.con = sach(f.get('con'), 80); muc.sao = Math.min(5, Math.max(1, Math.round(Number(f.get('sao')) || 5))); }
   const w = Math.round(Number(f.get('w'))), h = Math.round(Number(f.get('h')));
   if (w > 0 && h > 0 && w < 20000 && h < 20000) { muc.w = w; muc.h = h; }
   if (coNho) muc.nho = 1;

@@ -24,8 +24,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Noto+Sans+JP:wght@500;700&family=Noto+Serif:ital,wght@1,600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/group.webp" media="(min-width: 861px)">
 <link rel="preload" as="image" href="assets/group-m.webp" media="(max-width: 860px)">
-<link rel="stylesheet" href="scrollcraft.css?v=202612020130">
-<link rel="stylesheet" href="site.css?v=202612020130">
+<link rel="stylesheet" href="scrollcraft.css?v=202612031200">
+<link rel="stylesheet" href="site.css?v=202612031200">
 <script>document.documentElement.classList.add('js');</script>
 <style>
 
@@ -334,6 +334,22 @@
     box-shadow: 0 2px 4px hsl(352 55% 18% / 0.1), 0 22px 40px -18px hsl(352 55% 18% / 0.42);
     transform: rotate(var(--r, 0deg)) translateY(var(--y, 0px)); transition: transform 700ms var(--ease); will-change: transform; }
   .vc img { width: 100%; height: auto; border-radius: 15px; display: block; }
+  .voices__diem { display: inline-block; margin-top: var(--sc-4); padding: 8px 16px; line-height: 1.45; border-radius: 999px; background: #fff; color: var(--sc-ink-soft); font-weight: 600;
+    box-shadow: 0 1px 2px hsl(352 55% 18% / 0.08); }
+  .voices__diem[hidden] { display: none; }
+  .voices__diem b { color: #B7791F; white-space: nowrap; margin-right: 6px; }
+  .nx__the { display: grid; gap: 12px; padding: clamp(18px, 2.2vw, 24px); border-radius: 22px; background: #fff;
+    box-shadow: 0 2px 4px hsl(352 55% 18% / 0.08), 0 22px 40px -22px hsl(352 55% 18% / 0.38);
+    transform: rotate(var(--r, 0deg)) translateY(var(--y, 0px)); transition: transform 700ms var(--ease); will-change: transform; }
+  .nx__sao { color: #F5A400; font-size: 1.15rem; letter-spacing: 2px; }
+  .nx__sao i { color: color-mix(in srgb, var(--sc-ink) 18%, transparent); font-style: normal; }
+  .nx__the blockquote { margin: 0; font-size: 1.02rem; line-height: 1.6; color: var(--sc-ink); text-wrap: pretty; }
+  .nx__the blockquote::before { content: "“"; display: block; height: 0.55em; margin-bottom: 4px; color: var(--red); font: 800 2.4rem/1 var(--sc-font-display); }
+  .nx__anh { display: block; width: 100%; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--paper); cursor: zoom-in; }
+  .nx__anh img { width: 100%; height: auto; display: block; }
+  .nx__the figcaption { display: grid; gap: 2px; margin: 0; padding: 0; font-size: var(--sc-t-sm); }
+  .nx__the figcaption b { color: var(--sc-ink); font-size: 1rem; }
+  .nx__the figcaption span { color: var(--sc-ink-soft); }
   .vc figcaption { margin-top: var(--sc-3); padding-inline: 6px; font-weight: 600; font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
   .vc button:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
   .lb { border: 0; padding: 0; background: none; max-width: min(92vw, 30rem); max-height: 92svh; overflow: visible; }
@@ -462,6 +478,7 @@
     .tile { border-radius: 24px; }
     .say-demo button { min-height: 56px; padding: 0 14px 0 16px; gap: 8px; }
     .voices__wall { columns: 2 9rem; }
+    .voices__wall:has(.vc--loi) { columns: 1; }
 
     .reel__nav { display: none; }
     .clip { width: 62vw; }
@@ -936,12 +953,14 @@
     </div>
   </section>
 
-  <!-- 5c · TRUST. Real Zalo messages from parents. Hidden until feedback/feedback.js lists real screenshots. -->
+  <!-- 5c · TRUST. Real parent reviews posted by the owner in /quan-ly (tab Phản hồi), plus any Zalo screenshots
+       listed in feedback/feedback.js. Hidden until there is at least one. -->
   <section class="voices" id="phu-huynh" data-sc-act="flow" hidden>
     <div class="sc-wrap">
       <div class="voices__head" data-sc-in data-sc-stagger="80">
-        <h2>Phụ huynh nhắn cho Lino.</h2>
-        <p>Những tin nhắn Zalo bố mẹ gửi sau các buổi học. Lino đã che tên và ảnh đại diện để giữ riêng tư cho từng gia đình.</p>
+        <h2>Phụ huynh nói gì về Lino.</h2>
+        <p>Những lời bố mẹ gửi Lino sau các buổi học của con, được chép lại hoặc chụp từ tin nhắn Zalo. Ảnh tin nhắn đã che tên và ảnh đại diện để giữ riêng tư cho từng gia đình.</p>
+        <p class="voices__diem" id="voices-diem" hidden></p>
       </div>
       <div class="voices__wall" id="voices"></div>
     </div>
@@ -1023,16 +1042,16 @@
 
 </main>
 
-<script src="chinh-sua/ap-dung.js?v=202612020130"></script>
-<script src="trang-tri.js?v=202612020130"></script>
-<script src="tep-chung.js?v=202612020130"></script>
-<script src="feedback/feedback.js?v=202612020130"></script>
-<script src="data/cau-hinh.js?v=202612020130"></script>
+<script src="chinh-sua/ap-dung.js?v=202612031200"></script>
+<script src="trang-tri.js?v=202612031200"></script>
+<script src="tep-chung.js?v=202612031200"></script>
+<script src="feedback/feedback.js?v=202612031200"></script>
+<script src="data/cau-hinh.js?v=202612031200"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="scrollcraft.js?v=202612020130"></script>
-<script src="site.js?v=202612020130"></script>
-<script src="dang-nhap-ph.js?v=202612020130"></script>
-<script src="thanh-cong-cu.js?v=202612020130"></script>
+<script src="scrollcraft.js?v=202612031200"></script>
+<script src="site.js?v=202612031200"></script>
+<script src="dang-nhap-ph.js?v=202612031200"></script>
+<script src="thanh-cong-cu.js?v=202612031200"></script>
 <script>
 ScrollCraft.mount(document.body);
 
@@ -1156,32 +1175,62 @@ ScrollCraft.mount(document.body);
     clips.forEach(function (c) { away.observe(c); });
   }
 
-  /* parents' Zalo messages: built only from real screenshots listed in feedback/feedback.js */
+  /* parents' reviews: posted by the owner in /quan-ly (tab Phản hồi), then any real Zalo
+     screenshots listed in feedback/feedback.js. The section stays hidden until there is one. */
   var fb = window.LINO_FEEDBACK || [];
   var voices = document.getElementById('phu-huynh');
+  var wall = document.getElementById('voices');
+  var lb = document.getElementById('lb');
   var cards = [];
-  if (fb.length) {
+  function escH(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function phongTo(src, ghi, alt) {
+    lb.querySelector('img').src = src; lb.querySelector('img').alt = alt || '';
+    lb.querySelector('p').textContent = ghi || '';
+    if (lb.showModal) lb.showModal(); else window.open(src, '_blank');
+  }
+  function theAnh(src, ghi, i) {
+    var fig = document.createElement('figure'); fig.className = 'vc';
+    var b = document.createElement('button'); b.type = 'button';
+    b.setAttribute('aria-label', 'Phóng to tin nhắn' + (ghi ? ': ' + ghi : ''));
+    var im = document.createElement('img'); im.src = src; im.loading = 'lazy'; im.alt = 'Ảnh chụp tin nhắn Zalo của phụ huynh' + (ghi ? ', ' + ghi : '');
+    b.appendChild(im); fig.appendChild(b);
+    if (ghi) { var c = document.createElement('figcaption'); c.textContent = ghi; fig.appendChild(c); }
+    b.style.setProperty('--r', (i % 2 ? 2.4 : -2.2) + 'deg');
+    b.addEventListener('click', function () { phongTo(src, ghi, im.alt); });
+    wall.appendChild(fig); cards.push(b);
+  }
+  function theLoi(m, i) {
+    var fig = document.createElement('figure'); fig.className = 'vc vc--loi';
+    var sao = Math.min(5, Math.max(1, m.sao || 5));
+    var anh = m.kieu === 'anh' ? '/tep/' + m.id + '/' + encodeURIComponent(m.tep || 'anh') : '';
+    fig.innerHTML = '<div class="nx__the">' +
+      '<span class="nx__sao" role="img" aria-label="' + sao + ' trên 5 sao">' + '★★★★★'.slice(0, sao) + '<i>' + '★★★★★'.slice(sao) + '</i></span>' +
+      (m.ghi ? '<blockquote>' + escH(m.ghi) + '</blockquote>' : '') +
+      (anh ? '<button type="button" class="nx__anh" aria-label="Xem ảnh tin nhắn"><img src="' + anh + (m.nho ? '?nho=1' : '') + '" alt="Ảnh chụp tin nhắn của phụ huynh" loading="lazy"></button>' : '') +
+      '<figcaption><b>' + escH(m.ten) + '</b>' + (m.con ? '<span>' + escH(m.con) + '</span>' : '') + '</figcaption></div>';
+    var t = fig.querySelector('.nx__the');
+    t.style.setProperty('--r', (i % 2 ? 1.6 : -1.4) + 'deg');
+    var nb = fig.querySelector('.nx__anh');
+    if (nb) nb.addEventListener('click', function () { phongTo(anh, (m.ten || '') + (m.con ? ', ' + m.con : ''), 'Ảnh chụp tin nhắn của phụ huynh'); });
+    wall.appendChild(fig); cards.push(t);
+  }
+  function hienPhanHoi(ds) {
+    if (!ds.length && !fb.length) return;
     voices.hidden = false;
-    var wall = document.getElementById('voices');
-    var lb = document.getElementById('lb');
-    fb.forEach(function (f, i) {
-      var fig = document.createElement('figure'); fig.className = 'vc';
-      var b = document.createElement('button'); b.type = 'button';
-      b.setAttribute('aria-label', 'Phóng to tin nhắn' + (f.ghi ? ': ' + f.ghi : ''));
-      var im = document.createElement('img'); im.src = f.anh; im.loading = 'lazy'; im.alt = f.mota || ('Ảnh chụp tin nhắn Zalo của phụ huynh' + (f.ghi ? ', ' + f.ghi : ''));
-      b.appendChild(im); fig.appendChild(b);
-      if (f.ghi) { var c = document.createElement('figcaption'); c.textContent = f.ghi; fig.appendChild(c); }
-      b.style.setProperty('--r', (i % 2 ? 2.4 : -2.2) + 'deg');
-      b.addEventListener('click', function () {
-        lb.querySelector('img').src = f.anh; lb.querySelector('img').alt = im.alt;
-        lb.querySelector('p').textContent = f.ghi || '';
-        if (lb.showModal) lb.showModal(); else window.open(f.anh, '_blank');
-      });
-      wall.appendChild(fig); cards.push(b);
-    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-needs-feedback]'), function (el) { el.hidden = false; });
+    ds.forEach(theLoi);
+    fb.forEach(function (f, i) { theAnh(f.anh, f.ghi, ds.length + i); });
+    if (ds.length) {
+      var tb = ds.reduce(function (a, m) { return a + Math.min(5, Math.max(1, m.sao || 5)); }, 0) / ds.length;
+      var dm = document.getElementById('voices-diem');
+      dm.innerHTML = '<b>★ ' + tb.toFixed(1).replace('.', ',') + '/5</b> từ ' + ds.length + ' phản hồi của phụ huynh';
+      dm.hidden = false;
+    }
     lb.querySelector('.lb__x').addEventListener('click', function () { lb.close(); });
     lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
   }
+  fetch('/api/muc?k=phan-hoi').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    .then(function (d) { hienPhanHoi((d && d.ds) || []); });
   /* cards arrive tilted and settle straight as they reach the middle of the screen */
   function readCards() {
     if (reduce || !cards.length) return;

@@ -14,6 +14,36 @@
   })(location.pathname);
   var T = (D.trang && D.trang[key]) || null;
 
+  /* photos the owner replaced in ?sua (D.anh: "assets/group.webp" → uploaded file).
+     The Cloudflare function already swaps them in the HTML; this also covers
+     photos other scripts add later, and the editor's live preview. */
+  var KHOA_ANH = /^(?:https?:\/\/[^/]+)?\/?((?:assets|video)\/[\w-]+?)(?:-m)?\.(webp|jpe?g|png|gif|avif)(?:[?#].*)?$/i;
+  function khoaAnh(src) { var m = KHOA_ANH.exec(String(src || '').trim()); return m ? m[1] + '.' + m[2].toLowerCase() : null; }
+  var mapCuoi = D.anh || {};
+  /* map: the swaps to show (the editor passes its live copy); without it the last one is reused */
+  window.LinoDoiAnh = function (map, goc) {
+    if (map) mapCuoi = map;
+    map = mapCuoi;
+    [].forEach.call((goc || document).querySelectorAll('img, source[srcset], video[poster]'), function (e) {
+      if (e.closest && e.closest('.gd-ui')) return;
+      var at = e.tagName === 'IMG' ? 'src' : e.tagName === 'SOURCE' ? 'srcset' : 'poster';
+      var cu = e.getAttribute('data-anh-goc') || e.getAttribute(at);
+      var k = khoaAnh(String(cu || '').split(/\s+/)[0]);
+      if (!k) return;
+      if (!e.hasAttribute('data-anh-goc')) e.setAttribute('data-anh-goc', cu);
+      var a = map[k];
+      var moi = a ? '/tep/' + a.id + '/' + encodeURIComponent(a.tep || 'anh') : e.getAttribute('data-anh-goc');
+      if (e.getAttribute(at) !== moi) e.setAttribute(at, moi);
+    });
+  };
+  if (D.anh && Object.keys(D.anh).length) {
+    var henAnh = 0;
+    var doi = function () { window.LinoDoiAnh(); };
+    doi();
+    if (window.MutationObserver) new MutationObserver(function () { clearTimeout(henAnh); henAnh = setTimeout(doi, 120); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+  }
+
   var sua = /[?&]sua(=|&|$)/.test(location.search);
   try {
     if (sua) sessionStorage.setItem('gd-sua', '1');

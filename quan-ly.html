@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="scrollcraft.css?v=202612020130">
-<link rel="stylesheet" href="site.css?v=202612020130">
+<link rel="stylesheet" href="scrollcraft.css?v=202612031200">
+<link rel="stylesheet" href="site.css?v=202612031200">
 <style>
   body { background: var(--paper); }
   .ql { width: min(100% - 32px, 980px); margin: 0 auto; padding: 22px 0 80px; }
@@ -37,11 +37,30 @@
   .kho-dung.is-gan .kho-dung__thanh i { background: #F5A400; }
   .kho-dung.is-day .kho-dung__thanh i { background: var(--red); }
   .kho-dung small { display: block; margin-top: 6px; color: var(--sc-ink-soft); font-size: 0.8rem; line-height: 1.45; }
-  .tab { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 18px; background: #fff; margin-bottom: 16px;
+  .nx-form { display: grid; gap: 12px; padding: 14px; border-radius: 16px; background: var(--paper); }
+  .nx-form .tk { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .nx-form label { display: grid; gap: 6px; font-weight: 700; font-size: 0.9rem; }
+  .nx-sao { display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 0.9rem; }
+  .nx-sao button, .nx-d__sao button { border: 0; background: none; padding: 0 2px; font-size: 1.6rem; line-height: 1; cursor: pointer; color: #D9D2CF; }
+  .nx-sao button.is-sang, .nx-d__sao button.is-sang { color: #F5A400; }
+  .nx-anh { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .nx-anh img { height: 64px; border-radius: 8px; }
+  .nx-tieu { margin: 18px 0 8px; font-size: 1.05rem; }
+  .nx-d { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px; border-radius: 14px; background: #fff; margin-top: 8px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc-ink) 8%, transparent); }
+  .nx-d.is-an { opacity: 0.55; }
+  .nx-d__hinh { width: 88px; height: 88px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: var(--paper); font-size: 2rem; }
+  .nx-d__hinh img { width: 100%; height: 100%; object-fit: cover; }
+  .nx-d .o2 { display: grid; gap: 6px; }
+  .nx-d .o2 .hai { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .nx-d__sao button { font-size: 1.2rem; }
+  .nx-d .nut { display: grid; gap: 6px; }
+  @media (max-width: 700px) { .nx-form .tk { grid-template-columns: 1fr; } .nx-d { grid-template-columns: 64px minmax(0, 1fr); } .nx-d__hinh { width: 64px; height: 64px; } .nx-d .nut { grid-column: 1 / -1; display: flex; flex-wrap: wrap; } .nx-d .o2 .hai { grid-template-columns: 1fr; } }
+  .tab { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 18px; background: #fff; margin-bottom: 16px;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc-ink) 7%, transparent); }
   .tab button { min-height: 50px; border: 0; border-radius: 13px; background: none; cursor: pointer; font: 700 1rem/1.2 var(--sc-font-text); color: var(--sc-ink-soft); }
   .tab button[aria-selected="true"] { background: var(--red); color: #fff; }
-  @media (max-width: 700px) { .tab { grid-template-columns: 1fr 1fr; } .tab button { font-size: 0.92rem; } }
+  @media (max-width: 700px) { .tab { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tab button { font-size: 0.86rem; } }
   .ph-bat { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: #FFF6E5; margin-bottom: 12px; cursor: pointer; line-height: 1.45; }
   .ph-bat input { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--red); flex: none; }
   .ph-bat.is-bat { background: #E3F5EA; }
@@ -226,6 +245,7 @@
     <button type="button" role="tab" data-tab="chung-nhan" aria-selected="false">🏅 Chứng nhận</button>
     <button type="button" role="tab" data-tab="don" aria-selected="false">💰 Đơn mua<i id="so-cho" hidden></i></button>
     <button type="button" role="tab" data-tab="phu-huynh" aria-selected="false">👨‍👩‍👧 Phụ huynh<i id="so-ph" hidden></i></button>
+    <button type="button" role="tab" data-tab="phan-hoi" aria-selected="false">💬 Phản hồi</button>
   </div>
 
   <section class="o" id="o-kho" hidden>
@@ -333,6 +353,29 @@
     </details>
   </section>
 
+  <section class="o" id="o-nx" hidden>
+    <h2>Phản hồi của phụ huynh</h2>
+    <p>Phản hồi anh đăng ở đây hiện trong phần <b>"Phụ huynh nói gì về Lino"</b> trên trang chủ, kèm số sao trung bình, để phụ huynh mới yên tâm hơn. Chỉ đăng lời thật của phụ huynh; nên hỏi phụ huynh trước khi đăng.</p>
+    <div class="nx-form">
+      <div class="tk">
+        <label>Tên phụ huynh<input class="nhap" id="nx-ten" maxlength="80" placeholder="VD: Chị Hoa"></label>
+        <label>Phụ huynh của bé / lớp<input class="nhap" id="nx-con" maxlength="80" placeholder="VD: Mẹ bé An, lớp Fam 1.1"></label>
+      </div>
+      <div class="nx-sao" id="nx-sao" role="radiogroup" aria-label="Số sao">
+        <span>Đánh giá:</span><button type="button" data-nx-sao="1" role="radio" aria-checked="false" aria-label="1 sao">★</button><button type="button" data-nx-sao="2" role="radio" aria-checked="false" aria-label="2 sao">★</button><button type="button" data-nx-sao="3" role="radio" aria-checked="false" aria-label="3 sao">★</button><button type="button" data-nx-sao="4" role="radio" aria-checked="false" aria-label="4 sao">★</button><button type="button" data-nx-sao="5" role="radio" aria-checked="true" aria-label="5 sao">★</button>
+      </div>
+      <label class="nx-o">Lời nhận xét của phụ huynh<textarea class="nhap" id="nx-loi" rows="4" maxlength="800" placeholder="Chép lời phụ huynh nhắn, ví dụ: Con tiến bộ rõ, về nhà tự đọc được từ mới…"></textarea></label>
+      <div class="nx-anh">
+        <button type="button" class="btn btn--line btn--nho" id="nx-chon-anh">📷 Thêm ảnh chụp tin nhắn Zalo (không bắt buộc)</button>
+        <input type="file" id="nx-tep" accept="image/*" hidden>
+        <span id="nx-anh-xem"></span>
+      </div>
+      <div class="hang"><button class="btn" type="button" id="nx-dang">Đăng phản hồi</button></div>
+    </div>
+    <h3 class="nx-tieu">Đã đăng <span id="nx-so"></span></h3>
+    <div id="nx-ds"><p class="rong">Đang tải…</p></div>
+  </section>
+
   <section class="o" id="o-ph" hidden>
     <h2>Phụ huynh được đăng nhập</h2>
     <div class="huong"><b>Cách dùng:</b><ol>
@@ -355,13 +398,13 @@
   </section>
 </div>
 
-<script src="tep-chung.js?v=202612020130"></script>
+<script src="tep-chung.js?v=202612031200"></script>
 <script>
 (function () {
   var L = window.LinoTep;
   var mk = '';
   try { mk = sessionStorage.getItem('gd-mk') || ''; } catch (e) {}
-  var tab = /chung-nhan/.test(location.hash) ? 'chung-nhan' : /don/.test(location.hash) ? 'don' : /phu-huynh/.test(location.hash) ? 'phu-huynh' : 'bai-tap';
+  var tab = /chung-nhan/.test(location.hash) ? 'chung-nhan' : /don/.test(location.hash) ? 'don' : /phu-huynh/.test(location.hash) ? 'phu-huynh' : /phan-hoi/.test(location.hash) ? 'phan-hoi' : 'bai-tap';
   var lop = 1, D = { 'bai-tap': null, 'chung-nhan': null }, cho = [];
   try { lop = +localStorage.getItem('lino-ql-lop') || 1; } catch (e) {}
   var $ = function (s) { return document.querySelector(s); };
@@ -420,9 +463,10 @@
   /* ---------------------------------------------------------- tabs & classes */
   function veTab() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab); });
-    var laDon = tab === 'don', laPH = tab === 'phu-huynh';
+    var laDon = tab === 'don', laPH = tab === 'phu-huynh', laNX = tab === 'phan-hoi';
     $('#o-lop').hidden = tab !== 'bai-tap';
-    $('#o-tai').hidden = $('#o-ds').hidden = laDon || laPH;
+    $('#o-tai').hidden = $('#o-ds').hidden = laDon || laPH || laNX;
+    $('#o-nx').hidden = !laNX;
     $('#o-ph').hidden = !laPH;
     $('#o-video').hidden = tab !== 'bai-tap';
     $('#o-link').hidden = tab !== 'bai-tap';
@@ -432,6 +476,7 @@
     try { history.replaceState(null, '', '#' + tab); } catch (e) {}
     if (laDon) { layDon(); return; }
     if (laPH) { layPH(); return; }
+    if (laNX) { layNhanXet(); return; }
     nhoNen();
     var ten = D['bai-tap'] ? D['bai-tap'].ten[lop - 1] : 'Lớp ' + lop;
     $('#tai-tieu-de').textContent = tab === 'bai-tap' ? 'Giao bài tập cho ' + ten : 'Tải chứng nhận lên';
@@ -1208,6 +1253,86 @@
     o.hidden = true;
   }
   function xemKho() { return api('/api/chuyen-kho').then(veKho).catch(function () { veKho(null); }); }
+
+  /* ---------------------------------------------------------- parents' reviews (tab Phản hồi) */
+  var NX = [], nxSao = 5, nxTep = null;
+  function nxVeSao(hop, n) { Array.prototype.forEach.call(hop.querySelectorAll('button'), function (b, i) { b.classList.toggle('is-sang', i < n); b.setAttribute('aria-checked', i + 1 === n); }); }
+  nxVeSao($('#nx-sao'), 5);
+  $('#nx-sao').addEventListener('click', function (e) { var b = e.target.closest('[data-nx-sao]'); if (!b) return; nxSao = +b.getAttribute('data-nx-sao'); nxVeSao(this, nxSao); });
+  $('#nx-chon-anh').addEventListener('click', function () { $('#nx-tep').click(); });
+  $('#nx-tep').addEventListener('change', function () {
+    nxTep = this.files && this.files[0] || null; this.value = '';
+    $('#nx-anh-xem').innerHTML = nxTep ? '<img src="' + URL.createObjectURL(nxTep) + '" alt=""> <button type="button" class="btn btn--line btn--nho" id="nx-bo-anh">Bỏ ảnh</button>' : '';
+  });
+  $('#nx-anh-xem').addEventListener('click', function (e) { if (e.target.id === 'nx-bo-anh') { nxTep = null; this.innerHTML = ''; } });
+  function nxGui(b) { b.k = 'phan-hoi'; return api('/api/muc', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); }
+  function veNhanXet() {
+    $('#nx-so').textContent = NX.length ? '(' + NX.length + ')' : '';
+    if (!NX.length) { $('#nx-ds').innerHTML = '<p class="rong">Chưa có phản hồi nào. Anh đăng phản hồi đầu tiên ở ô phía trên.</p>'; return; }
+    $('#nx-ds').innerHTML = NX.map(function (m, i) {
+      var sao = m.sao || 5;
+      return '<div class="nx-d' + (m.an ? ' is-an' : '') + '" data-id="' + m.id + '">' +
+        '<div class="nx-d__hinh">' + (m.kieu === 'anh' ? '<a href="' + L.link(m) + '" target="_blank" rel="noopener"><img src="' + L.nho(m) + '" alt=""></a>' : '💬') + '</div>' +
+        '<div class="o2"><div class="hai"><input class="nhap" data-nx-sua="ten" maxlength="80" value="' + L.esc(m.ten || '') + '" aria-label="Tên phụ huynh">' +
+        '<input class="nhap" data-nx-sua="con" maxlength="80" value="' + L.esc(m.con || '') + '" placeholder="Bé / lớp" aria-label="Phụ huynh của bé, lớp"></div>' +
+        '<textarea class="nhap" data-nx-sua="ghi" rows="3" maxlength="800" aria-label="Lời nhận xét">' + L.esc(m.ghi || '') + '</textarea>' +
+        '<div class="nx-d__sao">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-nx-dsao="' + n + '" class="' + (n <= sao ? 'is-sang' : '') + '" aria-label="' + n + ' sao">★</button>'; }).join('') +
+        '<small class="tt"> ' + (m.an ? 'Đang ẩn' : 'Đang hiện trên trang chủ') + ' · đăng ' + L.ngay(m.luc) + '</small></div></div>' +
+        '<div class="nut"><button class="btn btn--line btn--nho" type="button" data-nx-an>' + (m.an ? '👁 Hiện lại' : '🙈 Ẩn') + '</button>' +
+        '<button class="btn btn--line btn--nho" type="button" data-nx-xep="-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="Đưa lên trên">↑</button>' +
+        '<button class="btn btn--line btn--nho" type="button" data-nx-xep="1"' + (i === NX.length - 1 ? ' disabled' : '') + ' aria-label="Đưa xuống dưới">↓</button>' +
+        '<button class="btn btn--xoa btn--nho" type="button" data-nx-xoa>Xoá</button></div></div>';
+    }).join('');
+  }
+  function layNhanXet() {
+    return api('/api/muc?k=phan-hoi').then(function (d) { NX = (d && d.ds) || []; veNhanXet(); }).catch(function (er) { bao(er.message); });
+  }
+  $('#nx-ds').addEventListener('change', function (e) {
+    var t = e.target, k = t.getAttribute('data-nx-sua'), d = t.closest('[data-id]'); if (!k || !d) return;
+    var b = { viec: 'sua', id: d.getAttribute('data-id') }; b[k] = t.value;
+    nxGui(b).then(function (x) { NX = x.ds || NX; bao('Đã lưu.', 1500); }).catch(function (er) { bao(er.message); });
+  });
+  $('#nx-ds').addEventListener('click', function (e) {
+    var d = e.target.closest('[data-id]'); if (!d) return;
+    var id = d.getAttribute('data-id'), m = NX.filter(function (x) { return x.id === id; })[0]; if (!m) return;
+    var b = e.target.closest('button'); if (!b) return;
+    var lam = null;
+    if (b.hasAttribute('data-nx-dsao')) lam = nxGui({ viec: 'sua', id: id, sao: +b.getAttribute('data-nx-dsao') });
+    else if (b.hasAttribute('data-nx-an')) lam = nxGui({ viec: 'sua', id: id, an: !m.an });
+    else if (b.hasAttribute('data-nx-xep')) lam = nxGui({ viec: 'xep', id: id, huong: +b.getAttribute('data-nx-xep') });
+    else if (b.hasAttribute('data-nx-xoa')) {
+      hoi('Xoá phản hồi của ' + (m.ten || 'phụ huynh') + '? Không lấy lại được.', 'Xoá').then(function (co) {
+        if (!co) return;
+        nxGui({ viec: 'xoa', id: id }).then(function (x) { NX = x.ds || []; veNhanXet(); bao('Đã xoá.'); }).catch(function (er) { bao(er.message); });
+      });
+      return;
+    }
+    if (lam) lam.then(function (x) { NX = x.ds || NX; veNhanXet(); }).catch(function (er) { bao(er.message); });
+  });
+  $('#nx-dang').addEventListener('click', function () {
+    var ten = $('#nx-ten').value.trim(), con = $('#nx-con').value.trim(), loi = $('#nx-loi').value.trim(), nut = this;
+    if (!ten) { bao('Anh nhập tên phụ huynh.'); $('#nx-ten').focus(); return; }
+    if (loi.length < 3 && !nxTep) { bao('Anh nhập lời nhận xét hoặc thêm ảnh tin nhắn.'); $('#nx-loi').focus(); return; }
+    nut.disabled = true; nut.textContent = 'Đang đăng…';
+    var xong = function (d) {
+      NX = (d && d.ds) || NX; nxTep = null;
+      $('#nx-ten').value = $('#nx-con').value = $('#nx-loi').value = ''; $('#nx-anh-xem').innerHTML = '';
+      nxSao = 5; nxVeSao($('#nx-sao'), 5);
+      bao('Đã đăng phản hồi. Phụ huynh thấy ngay ở trang chủ.', 4000);
+      return layNhanXet();
+    };
+    var lam = !nxTep ? nxGui({ viec: 'them-phan-hoi', ten: ten, con: con, sao: nxSao, ghi: loi }).then(xong)
+      : nenAnh({ f: nxTep }, 'vua', false).then(function (p) {
+        var fd = new FormData();
+        fd.append('k', 'phan-hoi'); fd.append('ten', ten); fd.append('con', con); fd.append('sao', nxSao); fd.append('ghi', loi);
+        fd.append('file', p.file, p.ten);
+        if (p.nho) fd.append('nho', p.nho, 'nho.jpg');
+        if (p.w) { fd.append('w', p.w); fd.append('h', p.h); }
+        return fetch('/api/tai-len', { method: 'POST', headers: { 'X-Mat-Khau': encodeURIComponent(mk) }, body: fd })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.loi || 'Chưa đăng được.'); return null; }); });
+      }).then(xong);
+    lam.catch(function (er) { bao(er.message, 5000); }).then(function () { nut.disabled = false; nut.textContent = 'Đăng phản hồi'; });
+  });
 
   /* ---------------------------------------------------------- storage meter
      Cloudflare counts 1 GB = 1,000,000,000 bytes (same as its dashboard). */

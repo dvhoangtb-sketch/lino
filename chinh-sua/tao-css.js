@@ -45,6 +45,53 @@ export const FONTS = [
 ];
 export const FONT_GOC = { tieuDe: 'Bricolage Grotesque', noiDung: 'Be Vietnam Pro' };
 
+/* style knobs a template sets (the owner can also change each one) */
+export const KIEU = {
+  nut: [['tron', 'Nút bo tròn hẳn'], ['bo', 'Nút bo góc vừa'], ['vuong', 'Nút góc vuông']],
+  the: [['tron', 'Khung bo tròn nhiều'], ['vua', 'Khung bo vừa'], ['vuong', 'Khung góc vuông']],
+  nen: [['phang', 'Nền trơn'], ['cham', 'Nền chấm bi nhẹ'], ['luoi', 'Nền kẻ ô vở'], ['loang', 'Nền loang màu']],
+  bong: [['nhe', 'Bóng đổ nhẹ'], ['noi', 'Bóng đổ nổi khối']]
+};
+export const KIEU_GOC = { nut: 'tron', the: 'tron', nen: 'phang', bong: 'nhe' };
+
+/* Ready-made looks, after styles common on language-centre websites in 2025–2026:
+   bright playful sites for young children, clean minimal ones for test prep,
+   classic academic ones, Japanese-style, pastel, nature, and bold teen/IELTS.
+   Choosing one changes colours, fonts and the style knobs; text, photos and
+   layout stay as they are. */
+export const MAU_WEB = [
+  { k: 'lino', ten: 'Lino gốc', mo: 'Đỏ trường học, ấm áp, tin cậy. Giao diện ban đầu.', mau: {}, chu: {}, kieu: {} },
+  { k: 'vui-tuoi', ten: 'Vui tươi mầm non', mo: 'Cam vàng rực rỡ, chữ tròn mập, nền chấm bi. Hợp lớp 3–8 tuổi, Phonics.',
+    mau: { chinh: '#F2711C', dam: '#C95A10', nen: '#FFFBF2', nenNhat: '#FFEFD6', chu: '#2A1A0E', chuPhu: '#6D5848', toi: '#1E120A' },
+    chu: { tieuDe: 'Baloo 2', noiDung: 'Nunito' }, kieu: { nut: 'tron', the: 'tron', nen: 'cham', bong: 'noi' } },
+  { k: 'toi-gian', ten: 'Hiện đại tối giản', mo: 'Trắng xanh, nhiều khoảng trống, chữ gọn. Kiểu web luyện thi IELTS, TOEIC.',
+    mau: { chinh: '#2563EB', dam: '#1D4ED8', nen: '#FFFFFF', nenNhat: '#EEF3FF', chu: '#0F172A', chuPhu: '#475569', toi: '#0B1220' },
+    chu: { tieuDe: 'Inter', noiDung: 'Inter' }, kieu: { nut: 'bo', the: 'vua', nen: 'phang', bong: 'nhe' } },
+  { k: 'hoc-thuat', ten: 'Học thuật sang trọng', mo: 'Xanh navy, nền kem, chữ có chân. Hợp chứng chỉ Cambridge, học viện.',
+    mau: { chinh: '#1F3A68', dam: '#142846', nen: '#FBF8F1', nenNhat: '#F1EAD8', chu: '#141B2D', chuPhu: '#5A6275', toi: '#0E1626' },
+    chu: { tieuDe: 'Playfair Display', noiDung: 'Be Vietnam Pro' }, kieu: { nut: 'vuong', the: 'vuong', nen: 'phang', bong: 'nhe' } },
+  { k: 'nhat-ban', ten: 'Phong cách Nhật Bản', mo: 'Đỏ son, nền giấy, kẻ ô vở. Hợp trung tâm tiếng Nhật, luyện JLPT.',
+    mau: { chinh: '#C8102E', dam: '#9E0B23', nen: '#FFFCF8', nenNhat: '#FBECEC', chu: '#1D1416', chuPhu: '#6B5A5D', toi: '#16090C' },
+    chu: { tieuDe: 'Noto Serif', noiDung: 'Be Vietnam Pro' }, kieu: { nut: 'bo', the: 'vua', nen: 'luoi', bong: 'nhe' } },
+  { k: 'pastel', ten: 'Pastel dễ thương', mo: 'Tím hồng nhẹ, nền loang, chữ tròn. Mềm mại, thân thiện với phụ huynh.',
+    mau: { chinh: '#8B5CF6', dam: '#6D3FD8', nen: '#FFF8FC', nenNhat: '#F6EAFE', chu: '#2A1838', chuPhu: '#6E5A7E', toi: '#1A0F24' },
+    chu: { tieuDe: 'Quicksand', noiDung: 'Quicksand' }, kieu: { nut: 'tron', the: 'tron', nen: 'loang', bong: 'noi' } },
+  { k: 'tu-nhien', ten: 'Xanh tự nhiên', mo: 'Xanh lá tươi, dễ đọc, nền chấm bi. Cảm giác lành mạnh, gần gũi.',
+    mau: { chinh: '#16A34A', dam: '#15803D', nen: '#F7FCF8', nenNhat: '#E3F5E9', chu: '#0F2418', chuPhu: '#4B6355', toi: '#0A1A10' },
+    chu: { tieuDe: 'Lexend', noiDung: 'Lexend' }, kieu: { nut: 'tron', the: 'vua', nen: 'cham', bong: 'nhe' } },
+  { k: 'nang-dong', ten: 'Năng động tuổi teen', mo: 'Xanh điện, chữ đậm mạnh, góc vuông. Hợp học sinh cấp 2–3, luyện thi.',
+    mau: { chinh: '#0B6BFF', dam: '#0050CC', nen: '#F5F8FF', nenNhat: '#E2ECFF', chu: '#0A1630', chuPhu: '#4A5876', toi: '#050C1C' },
+    chu: { tieuDe: 'Montserrat', noiDung: 'Inter' }, kieu: { nut: 'vuong', the: 'vua', nen: 'luoi', bong: 'noi' } }
+];
+
+/* "assets/group-m.webp" (phone copy) and "/assets/group.webp?v=2" both mean the
+   photo "assets/group.webp"; only the site's own photos can be swapped. */
+export function khoaAnh(src) {
+  var m = /^(?:https?:\/\/[^/]+)?\/?((?:assets|video)\/[\w-]+?)(?:-m)?\.(webp|jpe?g|png|gif|avif)(?:[?#].*)?$/i.exec(String(src || '').trim());
+  return m ? m[1] + '.' + m[2].toLowerCase() : null;
+}
+export function urlAnh(a) { return '/tep/' + a.id + '/' + encodeURIComponent(a.tep || 'anh'); }
+
 export const TRANG = [
   { k: '/', ten: 'Trang chủ' },
   { k: '/tai-lieu', ten: 'Tài liệu' },
@@ -174,11 +221,48 @@ export function lamSach(d) {
   }
   var tt = lamSachTrangTri(d.trangTri);
   if (tt) o.trangTri = tt;
+  if (d.kieu && typeof d.kieu === 'object') {
+    var kq = {};
+    Object.keys(KIEU).forEach(function (k) {
+      var v = d.kieu[k];
+      if (KIEU[k].some(function (x) { return x[0] === v; }) && v !== KIEU_GOC[k]) kq[k] = v;
+    });
+    if (Object.keys(kq).length) o.kieu = kq;
+  }
+  if (MAU_WEB.some(function (m) { return m.k === d.mauWeb; }) && d.mauWeb !== 'lino') o.mauWeb = d.mauWeb;
+  if (d.anh && typeof d.anh === 'object') {
+    var an2 = {}, n2 = 0;
+    for (var ka in d.anh) {
+      if (n2 >= 80) break;
+      var v2 = d.anh[ka];
+      if (khoaAnh(ka) !== ka || !v2 || !/^[a-z0-9]{8,24}$/.test(v2.id || '')) continue;
+      var x2 = { id: v2.id, tep: String(v2.tep || 'anh').replace(/[^\w.\- ()À-ỹ]/g, '').slice(0, 100) || 'anh' };
+      var w2 = Math.round(Number(v2.w)), h2 = Math.round(Number(v2.h));
+      if (w2 > 0 && h2 > 0 && w2 < 20000 && h2 < 20000) { x2.w = w2; x2.h = h2; }
+      an2[ka] = x2; n2++;
+    }
+    if (n2) o.anh = an2;
+  }
   if (typeof d.luc === 'number' && isFinite(d.luc)) o.luc = d.luc;
   return o;
 }
 
 /* ----------------------------------------------------------------- CSS -- */
+/* card-like blocks on the pages; a template's "khung" and "bóng" restyle them */
+var THE = '.bai,.bang,.card-am,.cert__the,.chang__the,.cn__the,.cta__box,.doc,.ex,.kq,.man,.moi,.note,.ph-hop,.steps li,.tepc,.ticket,.tile,.tinh__o,.trong,.vid,.vid__frame,.w__pic,.ytc__anh,.ytn,.hoi,.ask,.nx__the,.lb img,.the__anh';
+function cssKieu(k) {
+  var c = '';
+  if (k.nut === 'bo') c += '.btn,.dock__ph,.dock__dich,.seg button{border-radius:14px!important}.dock{border-radius:20px!important}';
+  if (k.nut === 'vuong') c += '.btn,.dock__ph,.dock__dich,.seg button{border-radius:6px!important}.dock{border-radius:10px!important}';
+  if (k.the === 'vua') c += ':is(' + THE + '){border-radius:12px!important}';
+  if (k.the === 'vuong') c += ':is(' + THE + '){border-radius:4px!important}';
+  if (k.bong === 'noi') c += ':is(' + THE + '){box-shadow:0 22px 44px -26px color-mix(in srgb,var(--sc-ink) 55%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--sc-ink) 7%,transparent)!important}';
+  if (k.nen === 'cham') c += 'body{background-image:radial-gradient(color-mix(in srgb,var(--red) 16%,transparent) 1.3px,transparent 1.6px);background-size:24px 24px}';
+  if (k.nen === 'luoi') c += 'body{background-image:linear-gradient(color-mix(in srgb,var(--sc-ink) 6%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--sc-ink) 6%,transparent) 1px,transparent 1px);background-size:28px 28px}';
+  if (k.nen === 'loang') c += 'body{background-image:radial-gradient(60vw 50vh at 0% 0%,color-mix(in srgb,var(--red) 12%,transparent),transparent 70%),radial-gradient(50vw 50vh at 100% 30%,color-mix(in srgb,var(--blush) 80%,transparent),transparent 70%);background-attachment:fixed}';
+  return c;
+}
+
 function q(p) { return '[data-ed="' + p + '"]'; }
 
 /* sua = true inside the editor: hidden things stay faintly visible so they
@@ -194,6 +278,7 @@ export function taoCss(d, trang, sua) {
   if (d.chu && d.chu.co) css += 'html{font-size:' + d.chu.co + '%}';
   if (d.sang && d.sang.trang !== 100) css += 'main{filter:brightness(' + d.sang.trang / 100 + ')}';
   if (d.sang && d.sang.anh !== 100) css += 'main img,main video{filter:brightness(' + d.sang.anh / 100 + ')}';
+  if (d.kieu) css += cssKieu(d.kieu);
 
   var t = trang && d.trang && d.trang[trang];
   if (t) {

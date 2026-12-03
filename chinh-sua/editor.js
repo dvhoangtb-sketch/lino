@@ -4,6 +4,7 @@
    Nothing reaches visitors until "Lưu lên web"; the Cloudflare function then
    writes the saved design into every page. */
 import { MAU, BO_MAU, FONTS, FONT_GOC, TRANG, PHAN_CACH, lamSach, taoCss, linkFont, trangCua } from './tao-css.js';
+import { veMauWeb, apMauWeb, veAnh, moSuaAnh, anhTrenTrang } from './sua-anh.js';
 
 const KEY = trangCua(location.pathname) || '/';
 const XHTML = 'http://www.w3.org/1999/xhtml';
@@ -12,7 +13,7 @@ let daLuu = chup();
 const lui = [];
 let mk = '';
 try { mk = sessionStorage.getItem('gd-mk') || ''; } catch (e) {}
-let tab = 'mau';
+let tab = 'mau-web';
 let keoTha = false;
 let xemThu = false;
 let chon = null;
@@ -91,6 +92,7 @@ function veLai() {
   const meta = $('meta[name="theme-color"]');
   if (meta) meta.content = (s.mau && s.mau.chinh) || '#CC0000';
   thuTuDom();
+  if (window.LinoDoiAnh) window.LinoDoiAnh(s.anh || {});
   veTrangTri(s.trangTri);
   capNhatNut();
   veKhung();
@@ -110,7 +112,7 @@ let henTT = 0;
 function veTTSau() { clearTimeout(henTT); henTT = setTimeout(veLai, 250); }
 
 /* ------------------------------------------------------------- panel --- */
-const TAB = [['mau', 'Màu sắc'], ['sang', 'Độ sáng'], ['chu', 'Chữ'], ['bocuc', 'Bố cục'], ['letet', '🎉 Lễ hội']];
+const TAB = [['mau-web', '✨ Mẫu'], ['mau', 'Màu'], ['sang', 'Sáng'], ['chu', 'Chữ'], ['anh', '🖼️ Ảnh'], ['bocuc', 'Bố cục'], ['letet', '🎉 Lễ hội']];
 const bang = tao(`<aside class="gd gd-ui gd--trai" id="gd" aria-label="Chỉnh giao diện">
   <header class="gd-dau">
     <b>Chỉnh giao diện</b>
@@ -180,6 +182,10 @@ function veTab() {
       ${thanhKeo('co', 'Cỡ chữ cả trang', 'Áp dụng cho chữ trên mọi trang.', 80, 130, (s.chu && s.chu.co) || 100)}
       <p class="gd-muc">Font tiêu đề</p>${luoi('td', td)}
       <p class="gd-muc">Font nội dung</p>${luoi('nd', nd)}`;
+  } else if (tab === 'mau-web') {
+    veMauWeb(than, s, esc);
+  } else if (tab === 'anh') {
+    veAnh(than, s, laUi, esc);
   } else if (tab === 'letet') {
     veLeTet(than, s.trangTri || {});
   } else {
@@ -442,6 +448,36 @@ bang.addEventListener('click', async (e) => {
   if (b.dataset.bo) {
     chupLai();
     D.mau = Object.assign({}, BO_MAU[+b.dataset.bo].m);
+    delete D.mauWeb;
+    veLai(); veTab(); return;
+  }
+  if (b.dataset.mauWeb) { chupLai(); apMauWeb(D, b.dataset.mauWeb); veLai(); veTab(); bao('Đã áp dụng mẫu. Bấm "Lưu lên web" để phụ huynh thấy.', 3500); return; }
+  if (b.dataset.kieu) {
+    chupLai();
+    const [kk, vv] = b.dataset.kieu.split(':');
+    D.kieu = Object.assign({}, D.kieu, { [kk]: vv });
+    delete D.mauWeb;
+    veLai(); veTab(); return;
+  }
+  if (b.dataset.anhXem) {
+    const a = anhTrenTrang(laUi).find((x) => x.k === b.dataset.anhXem);
+    if (a && a.el) {
+      if (window.LinoScrollTo) window.LinoScrollTo(a.el, -120); else a.el.scrollIntoView({ block: 'center' });
+      a.el.classList.add('gd-anh-sang'); setTimeout(() => a.el.classList.remove('gd-anh-sang'), 1800);
+    }
+    return;
+  }
+  if (b.dataset.anhSua) {
+    const k = b.dataset.anhSua;
+    moSuaAnh(k, {
+      tao, esc, bao, D, mk: () => mk,
+      xong: (a) => { chupLai(); D.anh = Object.assign({}, D.anh, { [k]: a }); veLai(); veTab(); bao('Đã thay ảnh. Bấm "Lưu lên web" để phụ huynh thấy.', 4000); }
+    });
+    return;
+  }
+  if (b.dataset.anhGocVe) {
+    chupLai();
+    if (D.anh) delete D.anh[b.dataset.anhGocVe];
     veLai(); veTab(); return;
   }
   if (b.dataset.mauGoc) { chupLai(); if (D.mau) delete D.mau[b.dataset.mauGoc]; veLai(); veTab(); return; }

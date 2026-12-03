@@ -1,5 +1,5 @@
 import { kiemTra } from '../../chinh-sua/xac-thuc.js';
-import { json, doc, ghi, danhSach, sach, ID, SO_LOP, tenLopGoc, gia, ytId, moiId, docVe, quyenPH, xoaTep } from '../../chinh-sua/tep-chung.js';
+import { json, doc, ghi, danhSach, sach, ID, SO_LOP, tenLopGoc, gia, ytId, moiId, docVe, quyenPH, xoaTep, loaiDung } from '../../chinh-sua/tep-chung.js';
 
 /* GET  ?k=chung-nhan | bai-tap   the public lists. Paid items the visitor has
         not unlocked come without their video id and with mo: false.
@@ -7,9 +7,12 @@ import { json, doc, ghi, danhSach, sach, ID, SO_LOP, tenLopGoc, gia, ytId, moiId
    POST (password) { k, viec: sua | xoa | xep | ten-lop | chuyen | them-video, ... } */
 export async function onRequestGet({ request, env }) {
   const k = new URL(request.url).searchParams.get('k');
-  if (k !== 'chung-nhan' && k !== 'bai-tap' && k !== 'trang-tri') return json({ loi: 'Không có mục này.' }, 404);
+  if (!loaiDung(k)) return json({ loi: 'Không có mục này.' }, 404);
   if (!env.TEP) return json(k === 'bai-tap' ? { ten: tenLopGoc(), lop: {} } : { ds: [] });
   const d = await doc(env, k);
+  if (k === 'phan-hoi' && !(request.headers.get('X-Mat-Khau') && !(await kiemTra(request, env)))) {
+    d.ds = d.ds.filter((m) => !m.an);
+  }
   if (k === 'bai-tap') {
     let quanLy = false;
     if (request.headers.get('X-Mat-Khau')) quanLy = !(await kiemTra(request, env));
@@ -62,7 +65,7 @@ export async function onRequestPost({ request, env }) {
   let b;
   try { b = await request.json(); } catch (e) { return json({ loi: 'Dữ liệu không đúng.' }, 400); }
   const k = b.k;
-  if (k !== 'chung-nhan' && k !== 'bai-tap' && k !== 'trang-tri') return json({ loi: 'Không có mục này.' }, 400);
+  if (!loaiDung(k)) return json({ loi: 'Không có mục này.' }, 400);
   const d = await doc(env, k);
 
   if (b.viec === 'ten-lop') {
@@ -121,6 +124,16 @@ export async function onRequestPost({ request, env }) {
     return json(d);
   }
 
+  if (b.viec === 'them-phan-hoi') {
+    if (k !== 'phan-hoi') return json({ loi: 'Không đúng mục.' }, 400);
+    const loi2 = sach(b.ghi, 800), ten = sach(b.ten, 80);
+    if (loi2.length < 3) return json({ loi: 'Anh nhập lời nhận xét của phụ huynh.' }, 400);
+    if (!ten) return json({ loi: 'Anh nhập tên phụ huynh.' }, 400);
+    d.ds.unshift({ id: moiId(), kieu: 'chu', ten, con: sach(b.con, 80), sao: Math.min(5, Math.max(1, Math.round(Number(b.sao) || 5))), ghi: loi2, luc: Date.now() });
+    await ghi(env, k, d);
+    return json(d);
+  }
+
   if (b.viec === 'them-video') {
     const ds = k === 'bai-tap' ? danhSach(d, k, b.lop) : null;
     if (!ds) return json({ loi: 'Chưa chọn lớp.' }, 400);
@@ -141,7 +154,12 @@ export async function onRequestPost({ request, env }) {
 
   if (b.viec === 'sua') {
     if (b.ten != null) ds[i].ten = sach(b.ten, 120) || ds[i].ten;
-    if (b.ghi != null) ds[i].ghi = sach(b.ghi, 400);
+    if (b.ghi != null) ds[i].ghi = sach(b.ghi, k === 'phan-hoi' ? 800 : 400);
+    if (k === 'phan-hoi') {
+      if (b.con != null) ds[i].con = sach(b.con, 80);
+      if (b.sao != null) ds[i].sao = Math.min(5, Math.max(1, Math.round(Number(b.sao) || 5)));
+      if (b.an != null) { if (b.an) ds[i].an = true; else delete ds[i].an; }
+    }
     if (b.gia != null && k === 'bai-tap') {
       const g = gia(b.gia);
       if (g > 0) ds[i].gia = g; else delete ds[i].gia;
@@ -161,7 +179,7 @@ export async function onRequestPost({ request, env }) {
     den.unshift(ds.splice(i, 1)[0]);
   } else if (b.viec === 'xoa') {
     const x = ds.splice(i, 1)[0];
-    if (x.kieu !== 'video' && x.kieu !== 'link') {
+    if (x.kieu !== 'video' && x.kieu !== 'link' && x.kieu !== 'chu') {
       await xoaTep(env, x);
       if (x.gia > 0) await env.TEP.delete('tp:' + x.id);
       try {
