@@ -11,7 +11,7 @@ Web này là khuôn để anh làm web cho các trung tâm khác. Trong cùng l�
 4. Báo anh là skill `web-trung-tam` đã được cập nhật.
 
 ## Đăng thay đổi lên web
-- Sửa xong: tăng số `?v=` trong các trang HTML nếu đổi file .js/.css (trình duyệt giữ file 4 giờ).
+- Sửa xong: tăng số `?v=` trong các trang HTML nếu đổi file .js/.css (trình duyệt giữ file 4 giờ). Đổi file trong `chinh-sua/` thì tăng cả `?v=` trong các dòng `import` của `chinh-sua/editor.js` và `chinh-sua/sua-anh.js`.
 - `git fetch` + `git rebase origin/main` trước khi push (anh và phiên khác có thể đã đẩy file lên), rồi push `main`.
   Cloudflare Pages tự đăng sau khoảng 30 giây; kiểm tra trên https://linoedugroup.com bằng link mới (`?lan=2`).
 - Thử trên máy trước:

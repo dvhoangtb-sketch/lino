@@ -8,7 +8,7 @@
    on a canvas in the browser, uploaded to the file store (list "anh-web") and
    saved in the design as D.anh["assets/group.webp"] = { id, tep, w, h }.
    The Cloudflare function then swaps the address in every page it sends. */
-import { MAU_WEB, KIEU, KIEU_GOC, khoaAnh, urlAnh } from './tao-css.js';
+import { MAU_WEB, KIEU, KIEU_GOC, khoaAnh, urlAnh } from './tao-css.js?v=202612031200';
 
 const TEN_KIEU = { nut: 'Nút bấm', the: 'Khung, thẻ', nen: 'Nền trang', bong: 'Bóng đổ' };
 const NEN_MAU = {

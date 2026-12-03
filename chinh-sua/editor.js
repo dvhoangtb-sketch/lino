@@ -3,8 +3,8 @@
    hiding apply to the page being edited, separately for computer and phone.
    Nothing reaches visitors until "Lưu lên web"; the Cloudflare function then
    writes the saved design into every page. */
-import { MAU, BO_MAU, FONTS, FONT_GOC, TRANG, PHAN_CACH, lamSach, taoCss, linkFont, trangCua } from './tao-css.js';
-import { veMauWeb, apMauWeb, veAnh, moSuaAnh, anhTrenTrang } from './sua-anh.js';
+import { MAU, BO_MAU, FONTS, FONT_GOC, TRANG, PHAN_CACH, lamSach, taoCss, linkFont, trangCua } from './tao-css.js?v=202612031200';
+import { veMauWeb, apMauWeb, veAnh, moSuaAnh, anhTrenTrang } from './sua-anh.js?v=202612031200';
 
 const KEY = trangCua(location.pathname) || '/';
 const XHTML = 'http://www.w3.org/1999/xhtml';
