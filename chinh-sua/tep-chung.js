@@ -3,7 +3,7 @@
    The files themselves live in the R2 bucket bound as KHO (10 GB free):
      tep/<id>      the file itself (contentType; customMetadata.ten = name)
      nho/<id>      a small preview for images and PDFs
-     thu/<id>      the trial copy (last 40% blurred) for trial parents
+     thu/<id>      the trial copy (last 50% blurred) for trial parents
    Files uploaded before R2 sit in KV TEP as "tep:<id>" / "nho:<id>" / "thu:<id>" (metadata:
    mime, ten) and are still read from there until /quan-ly moves them.
    Lists and settings stay in KV namespace TEP:
@@ -244,8 +244,9 @@ export function tachSo(dong) {
 }
 export function anSdt(s) { return s ? s.slice(0, 4) + ' *** ' + s.slice(-3) : ''; }
 export async function docPH(env) {
+  const raw = await env.TEP.get('phu-huynh');
   let d = null;
-  try { d = JSON.parse((await env.TEP.get('phu-huynh')) || 'null'); } catch (e) { d = null; }
+  try { d = JSON.parse(raw || 'null'); } catch (e) { d = null; }
   d = d && typeof d === 'object' ? d : {};
   return { bat: !!d.bat, ds: Array.isArray(d.ds) ? d.ds : [], luc: d.luc || 0 };
 }
@@ -312,7 +313,7 @@ async function sdtTuCookie(env, request) {
 }
 /* { bat, sdt, ghi, het, quyen }: sdt is the logged-in parent's number ('' when not), het when the login ends.
    quyen: 'du'  number is on the owner's list: everything
-          'thu' number is not on the list but the parent registered (KV "ph-cho:<number>"): a 60% trial
+          'thu' number is not on the list but the parent registered (KV "ph-cho:<number>"): a 50% trial
           ''    not logged in */
 export async function trangThaiPH(env, request, ph) {
   ph = ph || await docPH(env);
@@ -324,13 +325,13 @@ export async function trangThaiPH(env, request, ph) {
   return { bat: ph.bat, sdt: '', ghi: '', het: 0, quyen: '' };
 }
 /* what this request may see of homework / the library:
-   'mo' login switched off, 'du' everything, 'thu' the 60% trial, '' nothing */
+   'mo' login switched off, 'du' everything, 'thu' the 50% trial, '' nothing */
 export async function quyenPH(env, request) {
   if (!env.TEP) return 'mo';
   const ph = await docPH(env);
   if (!ph.bat) return 'mo';
   return (await trangThaiPH(env, request, ph)).quyen;
 }
-/* the trial share: in each list (a class, an age group) the first 60% stay open */
-export const PH_THU = 0.6;
-export function soMoThu(n) { return n <= 1 ? n : Math.max(1, Math.round(n * PH_THU)); }
+/* the trial share: in each list (a class, an age group) at most the first 50% stay open */
+export const PH_THU = 0.5;
+export function soMoThu(n) { return n <= 1 ? n : Math.max(1, Math.floor(n * PH_THU)); }

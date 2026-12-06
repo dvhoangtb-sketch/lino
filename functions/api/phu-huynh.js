@@ -59,7 +59,7 @@ function docDanhSach(text) {
   return { ds, bo, trung };
 }
 
-/* a 2-hour login for number s; thu: the 60% trial of a registered, not yet listed parent */
+/* a 2-hour login for number s; thu: the 50% trial of a registered, not yet listed parent */
 async function vaoDN(env, s, them) {
   const het = Date.now() + PH_HAN;
   const ve = await kyDN(env, s, het);

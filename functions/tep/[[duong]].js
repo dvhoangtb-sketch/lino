@@ -22,16 +22,21 @@ export async function onRequestGet(ctx) {
 
   /* homework files need a parent login while the owner has it switched on */
   let rieng = false, thuNho = false;
-  if ((await docPH(env)).bat) {
+  let phBat = false;
+  try { phBat = (await docPH(env)).bat; } catch (e) {
+    return new Response('Hệ thống đang bận, anh chị thử lại sau ít phút nhé.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+  }
+  if (phBat) {
     let ds = null;
     try { ds = JSON.parse((await env.TEP.get('bai-tap')) || 'null'); } catch (e) { ds = null; }
     const o = ds && ds.lop ? timMuc({ lop: ds.lop }, id) : null;
     if (o) {
       rieng = true;
-      const quyen = (await laQuanLy()) ? 'du' : await quyenPH(env, request);
+      let quyen = '';
+      try { quyen = (await laQuanLy()) ? 'du' : await quyenPH(env, request); } catch (e) { quyen = ''; }
       const chu = (t) => new Response(t, { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
       if (!quyen) return chu('Bài tập này dành cho phụ huynh học viên Lino. Anh chị vào trang Bài tập về nhà và đăng nhập bằng số điện thoại nhé.');
-      /* trial parents get the copy with the last 40% blurred; a paid item keeps its own lock below */
+      /* trial parents get the copy with the last 50% blurred; a paid item keeps its own lock below */
       if (quyen === 'thu' && !(o.m.gia > 0)) {
         if (o.m.kieu !== 'pdf' && o.m.kieu !== 'anh') return chu('Bài tập này mở khi con đăng ký học trải nghiệm tại Lino. Anh chị gọi hoặc nhắn Zalo 0789 251 499 nhé.');
         if (nho && o.m.kieu === 'pdf' && o.m.trang > 1 && o.m.nho) thuNho = true;

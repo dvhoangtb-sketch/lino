@@ -198,7 +198,7 @@
 <script src="chinh-sua/ap-dung.js?v=202612031200"></script>
 <script src="trang-tri.js?v=202612031200"></script>
 <script src="tep-chung.js?v=202612031200"></script>
-<script src="dang-nhap-ph.js?v=202612031200"></script>
+<script src="dang-nhap-ph.js?v=202612061855"></script>
 <script src="mua.js?v=202612031200"></script>
 <script src="data/cau-hinh.js?v=202612031200"></script>
 <script src="vendor/lenis.min.js"></script>
@@ -250,7 +250,7 @@ ScrollCraft.mount(document.body);
         : '<a class="bai__hinh" href="' + L.link(m, m.kieu !== 'pdf') + '"' + (m.kieu === 'pdf' ? ' target="_blank" rel="noopener"' : '') + ' aria-label="Mở ' + L.esc(m.ten) + '">' + hinh + '</a>';
     }
     var nhan = m.gia > 0 ? (khoa ? '<span class="bai__phi">' + KHOA_ICON + M.tien(m.gia) + '</span>' : '<span class="bai__da">✓ Đã mở khoá</span>') : '';
-    if (m.mo_thu && !khoa) nhan += '<span class="bai__phi">Bản xem thử · 40% cuối bị làm mờ</span>';
+    if (m.mo_thu && !khoa) nhan += '<span class="bai__phi">Bản xem thử · 50% cuối bị làm mờ</span>';
     if (m.kieu === 'link' && m.nha) nhan += '<span class="bai__da">' + L.esc(m.nha) + '</span>';
     return '<article class="bai' + (khoa ? ' bai--khoa' : '') + '">' + mo +
       '<div><span class="bai__ngay">' + (L.moi(m.luc) ? '<span class="bai__moi">Mới</span>' : '') + nhan + 'Giao ngày ' + L.ngay(m.luc) + ' · ' + L.nhan(m) + (m.co ? ' · ' + L.co(m.co) : '') + '</span>' +

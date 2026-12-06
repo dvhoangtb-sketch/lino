@@ -16,17 +16,18 @@ export async function onRequestGet({ request, env }) {
   if (k === 'bai-tap') {
     let quanLy = false;
     if (request.headers.get('X-Mat-Khau')) quanLy = !(await kiemTra(request, env));
-    /* parent login switched on: listed parents see everything, registered ones a 60% trial */
-    const quyen = quanLy ? 'du' : await quyenPH(env, request);
+    /* parent login switched on: listed parents see everything, registered ones a 50% trial */
+    let quyen = '';
+    try { quyen = quanLy ? 'du' : await quyenPH(env, request); } catch (e) { quyen = ''; }
     if (!quyen) return json({ can_dn: true, ten: d.ten, lop: {} });
     const mo = quanLy ? null : await docVe(env, request);
     for (let i = 1; i <= SO_LOP; i++) {
       d.lop[i] = d.lop[i].map((m0) => {
         let m = m0;
-        /* trial parents: every item shows; PDFs and photos come as a copy with the last 40% blurred,
-           links and Word/Excel/PowerPoint files stay closed (only the title is sent) */
-        if (quyen === 'thu') {
-          if (m.kieu === 'link' || m.kieu === 'word' || m.kieu === 'excel' || m.kieu === 'ppt') {
+        /* trial parents: PDFs and photos come as a copy with the last 50% blurred,
+           videos, links and Word/Excel/PowerPoint files stay closed (only the title is sent) */
+        if (quyen === 'thu' && !(m.gia > 0)) {
+          if (m.kieu === 'link' || m.kieu === 'word' || m.kieu === 'excel' || m.kieu === 'ppt' || m.kieu === 'video') {
             return { id: m.id, ten: m.ten, ghi: m.ghi, kieu: m.kieu, duoi: m.duoi, luc: m.luc, co: m.co, khoa_thu: true };
           }
           if (m.kieu === 'pdf' || m.kieu === 'anh') {

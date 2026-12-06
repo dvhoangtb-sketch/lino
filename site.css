@@ -487,7 +487,7 @@ html.ph-mo-mo { overflow: hidden; }
 .ph-dk .btn { margin-top: 2px; }
 .ph-dk .ph-hop__loi { margin-top: 0 !important; text-align: center; }
 
-/* 60% trial for registered parents */
+/* 50% trial for registered parents */
 .dock__ph.is-thu { background: #FFF2D6; color: #8A5300; }
 .dock__ph.is-thu i { display: block; background: #F5A400; }
 .ph-dn .ph-thu { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 6px; padding: 12px 14px; border-radius: 16px;

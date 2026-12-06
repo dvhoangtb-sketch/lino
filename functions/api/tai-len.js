@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
     const tl = nhanDang(tb, t.name);
     if (!tl || (tl.kieu !== 'pdf' && tl.kieu !== 'anh')) return json({ loi: 'Bản xem thử không đúng.' }, 415);
     await luuTep(env, 'thu', thuId, tb, tl.mime, o.m.tep || thuId);
-    o.m.thu = 1;
+    o.m.thu = 50;
     const n = Math.round(Number(f.get('trang')));
     if (n > 0 && n < 1000) o.m.trang = n;
     await ghi(env, 'bai-tap', d);

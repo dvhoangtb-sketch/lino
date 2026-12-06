@@ -758,11 +758,11 @@
 
   /* ---------------------------------------------------------- trial copies
      Trial parents (registered, not on the list yet) get a copy of each homework
-     PDF or photo whose last 40% is blurred: the last 40% of the pages of a PDF,
-     the bottom 40% of a photo (or of a one-page PDF). Made here, in the owner's
+     PDF or photo whose last 50% is blurred: the last 50% of the pages of a PDF,
+     the bottom 50% of a photo (or of a one-page PDF). Made here, in the owner's
      browser, and stored next to the file; parents on the list get the original. */
-  var MO_THU = 0.6;
-  function soMoThu(n) { return n <= 1 ? n : Math.max(1, Math.round(n * MO_THU)); }
+  var MO_THU = 0.5;
+  function soMoThu(n) { return n <= 1 ? n : Math.max(1, Math.floor(n * MO_THU)); }
   function lamMo(cv, tu) {
     var w = cv.width, h = cv.height, y0 = Math.max(0, Math.floor(tu)), hh = h - y0;
     if (hh <= 0) return;
@@ -832,14 +832,14 @@
     var bt = D['bai-tap'];
     if (dangBoSung || !bt || !bt.lop) return;
     var can = [];
-    Object.keys(bt.lop).forEach(function (k) { (bt.lop[k] || []).forEach(function (m) { if ((m.kieu === 'pdf' || m.kieu === 'anh') && !m.thu && !(m.gia > 0)) can.push(m); }); });
+    Object.keys(bt.lop).forEach(function (k) { (bt.lop[k] || []).forEach(function (m) { if ((m.kieu === 'pdf' || m.kieu === 'anh') && m.thu !== 50 && !(m.gia > 0)) can.push(m); }); });
     if (!can.length) return;
     dangBoSung = true;
     var i = 0, xong = 0;
     (function tiep() {
       if (i >= can.length) {
         dangBoSung = false;
-        if (xong) { bao('Đã làm bản xem thử (mờ 40%) cho ' + xong + ' bài tập.', 5000); layDs(); }
+        if (xong) { bao('Đã làm bản xem thử (mờ 50%) cho ' + xong + ' bài tập.', 5000); layDs(); }
         return;
       }
       var m = can[i++];
@@ -1177,7 +1177,7 @@
   function veYeuCau() {
     var el = $('#ph-cho');
     if (!CHO.length) { el.innerHTML = ''; return; }
-    el.innerHTML = '<div class="ph-cho"><h3>🙋 Phụ huynh xin đăng ký (' + CHO.length + ')</h3><p>Phụ huynh để lại tên và lớp của con. Họ đang <b>xem thử khoảng 60%</b> tài liệu và bài tập. Khi con đã học trải nghiệm, bấm <b>＋ Thêm</b> để đưa vào ô danh sách bên dưới, xong bấm <b>Lưu danh sách</b> là họ xem được toàn bộ. Bấm <b>Xoá</b> thì họ mất cả phần xem thử.</p>' +
+    el.innerHTML = '<div class="ph-cho"><h3>🙋 Phụ huynh xin đăng ký (' + CHO.length + ')</h3><p>Phụ huynh để lại tên và lớp của con. Họ đang <b>xem thử khoảng 50%</b> tài liệu và bài tập. Khi con đã học trải nghiệm, bấm <b>＋ Thêm</b> để đưa vào ô danh sách bên dưới, xong bấm <b>Lưu danh sách</b> là họ xem được toàn bộ. Bấm <b>Xoá</b> thì họ mất cả phần xem thử.</p>' +
       CHO.map(function (x, i) {
         var d = new Date(x.luc);
         return '<div class="ph-cho__dong"><div><b>' + L.esc(x.ten) + '</b> · ' + L.esc(x.s) + '<br><small>Con học ' + L.esc(x.lop) + ' · gửi lúc ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') + ' ngày ' + d.getDate() + '/' + (d.getMonth() + 1) + '</small></div>' +

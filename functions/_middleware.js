@@ -9,21 +9,22 @@ import { docMangJS } from '../chinh-sua/doc-js.js';
 export async function onRequest(ctx) {
   var request = ctx.request, env = ctx.env;
   var url = new URL(request.url);
+  var path = url.pathname.replace(/\/+/g, '/');
   /* files that only belong in the GitHub repo, not on the website */
-  if (url.pathname === '/CLAUDE.md' || url.pathname.indexOf('/apps-script/') === 0) {
+  if (path === '/CLAUDE.md' || path.indexOf('/apps-script/') === 0) {
     return new Response('Không tìm thấy trang.', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
   /* the Tài liệu library is for listed parents while the owner has login switched on */
-  if (url.pathname === '/data/tai-lieu.js') {
-    var quyen = 'mo';
-    try { quyen = await quyenPH(env, request); } catch (e) { quyen = 'mo'; }
+  if (path === '/data/tai-lieu.js') {
+    var quyen = '';
+    try { quyen = await quyenPH(env, request); } catch (e) { quyen = ''; }
     var JS = { 'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-store' };
     if (!quyen) return new Response('window.LINO_DOCS=[];window.LINO_CAN_DN=true;', { headers: JS });
     var h0 = new Headers(request.headers);
     h0.delete('If-None-Match'); h0.delete('If-Modified-Since');
     var tl = await ctx.next(new Request(request, { headers: h0 }));
     if (quyen === 'thu') {
-      /* trial: in each age group the first 60% come whole, the rest only by name */
+      /* trial: in each age group up to the first 50% come whole, the rest only by name */
       var ds = docMangJS(await tl.text()) || [];
       var tong = {}, dem = {};
       ds.forEach(function (d) { tong[d.nhom] = (tong[d.nhom] || 0) + 1; });
