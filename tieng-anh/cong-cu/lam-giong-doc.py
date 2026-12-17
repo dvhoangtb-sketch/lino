@@ -1,0 +1,152 @@
+"""Tạo tiếng đọc Anh-Anh cho mọi từ, câu trong js/lop*.js rồi lưu vào am/<giọng>/<tên>.mp3.
+
+  python cong-cu/lam-giong-doc.py            tạo những file còn thiếu
+  python cong-cu/lam-giong-doc.py --nghe     cho máy nghe lại toàn bộ, in ra file nghe không giống chữ
+  python cong-cu/lam-giong-doc.py --xoa-thua xoá file không còn dùng
+
+Chạy trong thư mục tieng-anh. Cần: pip install edge-tts numpy faster-whisper, và ffmpeg, node.
+Giọng: en-GB-HollieNeural (nữ), en-GB-OliverNeural (nam) của Microsoft."""
+import asyncio, json, os, re, subprocess, sys
+import numpy as np
+
+NU, NAM = "en-GB-HollieNeural", "en-GB-OliverNeural"
+# giọng: (tên giọng, tốc độ, cao độ)
+GIONG = {
+    "co": (NU, "-12%", "+0Hz"), "mia": (NU, "-6%", "+14Hz"), "lino": (NU, "-4%", "+42Hz"), "me": (NU, "-8%", "-14Hz"),
+    "nam": (NAM, "-6%", "+22Hz"), "tom": (NAM, "-6%", "+8Hz"), "thay": (NAM, "-8%", "-8Hz"),
+}
+# chữ viết khác với cách máy cần nhìn để đọc đúng
+DOC = json.load(open("cong-cu/cach-doc.json", encoding="utf8")) if os.path.exists("cong-cu/cach-doc.json") else {}
+# những file cần tốc độ, cao độ riêng: {"giọng/tên": [chữ, tốc độ, cao độ]}
+RIENG = json.load(open("cong-cu/cach-doc-rieng.json", encoding="utf8")) if os.path.exists("cong-cu/cach-doc-rieng.json") else {}
+SR = 24000
+
+
+def danh_sach():
+    r = subprocess.run(["node", "cong-cu/danh-sach-cau.js"], capture_output=True, text=True, encoding="utf8")
+    if r.returncode:
+        sys.exit(r.stderr)
+    return json.loads(r.stdout)
+
+
+def duong(g, ten):
+    return f"am/{g}/{ten}.mp3"
+
+
+def cat_gon(mp3):
+    """Bỏ khoảng lặng hai đầu, chỉnh cho mọi file to bằng nhau."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", "pipe:0", "-f", "f32le", "-ac", "1", "-ar", str(SR), "pipe:1"], input=mp3, capture_output=True).stdout
+    x = np.frombuffer(raw, dtype=np.float32).copy()
+    if len(x) < SR * 0.1:
+        raise ValueError("file rỗng")
+    k = int(SR * 0.01)
+    e = np.sqrt(np.convolve(x ** 2, np.ones(k) / k, "same"))
+    ro = np.where(e > max(e.max() * 0.012, 0.0012))[0]
+    a, b = max(0, ro[0] - int(SR * 0.05)), min(len(x), ro[-1] + int(SR * 0.14))
+    x, e = x[a:b], e[a:b]
+    rms = np.sqrt(np.mean(x[e > e.max() * 0.15] ** 2))
+    x *= min(0.125 / rms, 0.92 / np.abs(x).max())
+    n = int(SR * 0.012)
+    x[:n] *= np.linspace(0, 1, n)
+    x[-n:] *= np.linspace(1, 0, n)
+    return subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "pipe:0", "-c:a", "libmp3lame", "-b:a", "48k", "-f", "mp3", "pipe:1"], input=x.astype(np.float32).tobytes(), capture_output=True).stdout
+
+
+async def tao(ds):
+    import edge_tts
+    chan, xong, hong = asyncio.Semaphore(6), 0, []
+
+    async def mot(g, ten, t):
+        nonlocal xong
+        v, rate, pitch = GIONG[g]
+        chu = DOC.get(t, t.replace("Viet Nam", "Vietnam"))
+        if f"{g}/{ten}" in RIENG:
+            chu, rate, pitch = RIENG[f"{g}/{ten}"]
+        async with chan:
+            for lan in range(5):
+                try:
+                    buf = b""
+                    async for c in edge_tts.Communicate(chu, v, rate=rate, pitch=pitch).stream():
+                        if c["type"] == "audio":
+                            buf += c["data"]
+                    out = await asyncio.to_thread(cat_gon, buf)
+                    os.makedirs(f"am/{g}", exist_ok=True)
+                    with open(duong(g, ten), "wb") as f:
+                        f.write(out)
+                    xong += 1
+                    if xong % 100 == 0:
+                        print(f"{xong}/{len(ds)}", flush=True)
+                    return
+                except Exception as e:
+                    loi = e
+                    await asyncio.sleep(1.5 * (lan + 1))
+            hong.append((t, str(loi)))
+
+    await asyncio.gather(*(mot(*d) for d in ds))
+    print(f"Đã tạo {xong} file, hỏng {len(hong)}")
+    for h in hong:
+        print("HỎNG", h)
+
+
+UN = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+TEN = "x x twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def so(n):
+    if n < 20:
+        return UN[n]
+    if n < 100:
+        return TEN[n // 10] + (" " + UN[n % 10] if n % 10 else "")
+    if n < 1000:
+        return UN[n // 100] + " hundred" + (" and " + so(n % 100) if n % 100 else "")
+    return so(n // 1000) + " thousand" + (" " + so(n % 1000) if n % 1000 else "")
+
+
+def chuan(s):
+    s = s.lower().replace("’", "'")
+    s = re.sub(r"(\d),(?=\d{3})", r"\1", s)
+    s = re.sub(r"(\d):00", r"\1 o'clock", s)
+    s = re.sub(r"\d+", lambda m: " " + so(int(m.group())) + " " if int(m.group()) < 10 ** 6 else m.group(), s)
+    s = re.sub(r"[^a-z0-9]+", "", s.replace("'", ""))
+    return s
+
+
+def nghe(ds):
+    from faster_whisper import WhisperModel
+    m = WhisperModel(os.environ.get("WHISPER", "small.en"), device="cpu", compute_type="int8", cpu_threads=8)
+    sai = []
+    for i, (g, ten, t) in enumerate(ds):
+        p = duong(g, ten)
+        if not os.path.exists(p):
+            sai.append([g, ten, t, "THIẾU FILE"])
+            continue
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "1", "-ar", "16000", "pipe:1"], capture_output=True).stdout
+        seg, _ = m.transcribe(np.frombuffer(raw, dtype=np.float32), language="en", beam_size=5, condition_on_previous_text=False, without_timestamps=True)
+        r = " ".join(s.text.strip() for s in seg)
+        if chuan(r) != chuan(t):
+            sai.append([g, ten, t, r])
+        if i % 100 == 99:
+            print(f"đã nghe {i + 1}/{len(ds)}, khác chữ {len(sai)}", flush=True)
+    json.dump(sai, open(os.environ.get("RA", "nghe-lai.json"), "w", encoding="utf8"), ensure_ascii=False, indent=0)
+    print(f"Nghe {len(ds)} file, {len(sai)} file máy nghe khác chữ:")
+    for s in sai:
+        print(" | ".join(s))
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf8")
+    ds = danh_sach()
+    if "--nghe" in sys.argv:
+        nghe(ds)
+    elif "--xoa-thua" in sys.argv:
+        giu = {duong(g, t) for g, t, _ in ds}
+        for d, _, fs in os.walk("am"):
+            for f in fs:
+                p = f"{d}/{f}".replace("\\", "/")
+                if p not in giu:
+                    os.remove(p)
+                    print("xoá", p)
+    else:
+        thieu = [d for d in ds if not os.path.exists(duong(d[0], d[1]))]
+        print(f"Cần {len(ds)} file, còn thiếu {len(thieu)}", flush=True)
+        asyncio.run(tao(thieu))

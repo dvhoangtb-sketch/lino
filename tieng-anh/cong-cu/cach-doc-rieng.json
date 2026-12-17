@@ -1,0 +1,62 @@
+{
+ "co/door": [
+  "door.",
+  "+0%",
+  "+0Hz"
+ ],
+ "co/bell": [
+  "bell.",
+  "-25%",
+  "+0Hz"
+ ],
+ "co/juice": [
+  "juice.",
+  "+0%",
+  "+0Hz"
+ ],
+ "co/i-t": [
+  "I T",
+  "-25%",
+  "+0Hz"
+ ],
+ "co/p-e": [
+  "P E",
+  "-25%",
+  "+0Hz"
+ ],
+ "co/do-yoga": [
+  "do yoga.",
+  "-25%",
+  "+0Hz"
+ ],
+ "co/bookshop": [
+  "bookshop.",
+  "-25%",
+  "+0Hz"
+ ],
+ "co/near": [
+  "near.",
+  "+0%",
+  "+0Hz"
+ ],
+ "co/putting-up-a-tent": [
+  "putting up a tent.",
+  "-25%",
+  "+0Hz"
+ ],
+ "co/toothache": [
+  "toothache.",
+  "+0%",
+  "+0Hz"
+ ],
+ "lino/ha-ha-the-turtle-has-your-shoes": [
+  "Ha ha! The turtle has your shoes!",
+  "-25%",
+  "+42Hz"
+ ],
+ "nam/i-like-the-zoo": [
+  "I like the zoo!",
+  "-25%",
+  "+22Hz"
+ ]
+}
