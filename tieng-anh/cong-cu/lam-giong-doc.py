@@ -18,6 +18,7 @@ GIONG = {
 # chữ viết khác với cách máy cần nhìn để đọc đúng
 DOC = json.load(open("cong-cu/cach-doc.json", encoding="utf8")) if os.path.exists("cong-cu/cach-doc.json") else {}
 # những file cần tốc độ, cao độ riêng: {"giọng/tên": [chữ, tốc độ, cao độ]}
+# thêm "cau" ở cuối: từ rất ngắn, đọc trong câu "The word is: …" cho rõ rồi cắt lấy từ đó
 RIENG = json.load(open("cong-cu/cach-doc-rieng.json", encoding="utf8")) if os.path.exists("cong-cu/cach-doc-rieng.json") else {}
 SR = 24000
 
@@ -52,23 +53,42 @@ def cat_gon(mp3):
     return subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "pipe:0", "-c:a", "libmp3lame", "-b:a", "48k", "-f", "mp3", "pipe:1"], input=x.astype(np.float32).tobytes(), capture_output=True).stdout
 
 
-async def tao(ds):
+async def doc(chu, v, rate, pitch, cau=False):
+    """Gọi giọng đọc. cau=True: trả về (cả câu, riêng từ)."""
     import edge_tts
+    buf, moc = b"", []
+    async for c in edge_tts.Communicate(f"The word is: {chu}." if cau else chu, v, rate=rate, pitch=pitch, boundary="WordBoundary").stream():
+        if c["type"] == "audio":
+            buf += c["data"]
+        elif c["type"] == "WordBoundary":
+            moc.append(c["offset"] / 1e7)
+    if not cau:
+        return buf
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", "pipe:0", "-f", "f32le", "-ac", "1", "-ar", str(SR), "pipe:1"], input=buf, capture_output=True).stdout
+    x = np.frombuffer(raw, dtype=np.float32)
+    e = np.sqrt(np.convolve(x ** 2, np.ones(480) / 480, "same"))
+    # chỗ im nhất quanh lúc bắt đầu từ: điểm cắt không lẹm chữ
+    a, b = int((moc[3] - 0.25) * SR), int((moc[3] + 0.04) * SR)
+    cat = a + int(np.argmin(e[a:b]))
+    wav = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "pipe:0", "-f", "wav", "pipe:1"], input=x[cat:].tobytes(), capture_output=True).stdout
+    return buf, wav
+
+
+async def tao(ds):
     chan, xong, hong = asyncio.Semaphore(6), 0, []
 
     async def mot(g, ten, t):
         nonlocal xong
         v, rate, pitch = GIONG[g]
+        cau = []
         chu = DOC.get(t, t.replace("Viet Nam", "Vietnam"))
         if f"{g}/{ten}" in RIENG:
-            chu, rate, pitch = RIENG[f"{g}/{ten}"]
+            chu, rate, pitch, *cau = RIENG[f"{g}/{ten}"]
         async with chan:
             for lan in range(5):
                 try:
-                    buf = b""
-                    async for c in edge_tts.Communicate(chu, v, rate=rate, pitch=pitch).stream():
-                        if c["type"] == "audio":
-                            buf += c["data"]
+                    buf = await doc(chu, v, rate, pitch, bool(cau))
+                    buf = buf[1] if cau else buf
                     out = await asyncio.to_thread(cat_gon, buf)
                     os.makedirs(f"am/{g}", exist_ok=True)
                     with open(duong(g, ten), "wb") as f:

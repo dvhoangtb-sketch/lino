@@ -53,7 +53,7 @@ small { font-size: 15px; color: var(--soft); font-weight: 700; }
 .clouds { position: absolute; inset: auto 0 -3px; height: 64px; width: 100%; }
 .fl { animation: float 5s ease-in-out infinite alternate; } .fl.b { animation-duration: 6.500s; animation-delay: -2s; } .fl.c { animation-duration: 7.500s; animation-delay: -4s; }
 .wrap { max-width: 1240px; margin: auto; padding: 24px max(5vw, 16px) 56px; } .wrap.slim { max-width: 900px; }
-.five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.five { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
 .tile { --c: #fff; --d: var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 16px 12px; border-radius: 26px; background: var(--c); box-shadow: 0 6px 0 var(--d); color: var(--ink); text-decoration: none; text-align: center; font: 700 20px/1.2 var(--head); transition: transform .12s, box-shadow .12s; position: relative; width: 100%; }
 @media (hover: hover) { .tile:hover { transform: translateY(-3px); box-shadow: 0 9px 0 var(--d); } }
 .tile > svg, .tile > img { width: 92px; height: 92px; object-fit: contain; }
@@ -174,7 +174,7 @@ footer { background: var(--red); color: #fff; padding: 30px max(5vw, 16px) 22px;
 @media (max-width: 760px) {
   body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
   .top { justify-content: space-between; padding-block: 6px; }
-  #nav { position: fixed; inset: auto 0 0; z-index: 30; margin: 0; background: #fff; box-shadow: 0 -2px 0 var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+  #nav { position: fixed; inset: auto 0 0; z-index: 30; margin: 0; background: #fff; box-shadow: 0 -2px 0 var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; }
   #nav a { flex-direction: column; gap: 1px; padding: 4px 2px; font-size: 14px; min-height: 60px; justify-content: center; border-radius: 14px; } #nav a svg, #nav a img { display: block; width: 32px; height: 32px; } #nav a[aria-current] { background: #FFE6E3; color: var(--red); box-shadow: none; }
   .hero-in { grid-template-columns: 1fr; padding: 22px 18px 52px; } .hero-art { margin-top: -12px; max-height: 300px; } .hero p { margin: 8px 0 18px; } .clouds { height: 40px; }
   .five { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; } .five .tile { flex-direction: row; gap: 8px; justify-content: flex-start; padding: 10px; font-size: 19px; text-align: left; } .five .tile > svg, .five .tile > img { width: 62px; height: 62px; flex: none; } .five .tile:last-child { grid-column: 1/-1; justify-content: center; }
@@ -189,3 +189,18 @@ footer { background: var(--red); color: #fff; padding: 30px max(5vw, 16px) 22px;
 }
 @media (max-width: 460px) { .two { grid-template-columns: 1fr; } .books { grid-template-columns: 1fr; } .opt { font-size: 20px; } .ln { flex-direction: column; gap: 0; } .units .tile > svg, .units .tile > img { width: 78px; height: 78px; } .fb .btn { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } .bal { bottom: 120px; } }
+
+/* ===== luyện nói bằng mic, mục Mở rộng ===== */
+.micbox { text-align: center; margin: 10px auto 0; max-width: 620px; }
+.micb { --lv: 0; width: 104px; height: 104px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--red); color: #fff; box-shadow: 0 6px 0 var(--red-d), 0 0 0 calc(var(--lv) * 26px) rgba(204, 0, 0, .18); transition: box-shadow .08s; } .micb svg { width: 54px; height: 54px; fill: currentColor; } .micb:active { transform: translateY(3px); } .micb.on { background: var(--ok); box-shadow: 0 6px 0 #14603A, 0 0 0 calc(6px + var(--lv) * 30px) rgba(30, 158, 90, .25); } .micb.cho { opacity: .55; }
+.micbox .msg { min-height: 30px; margin: 12px 0 8px; font: 700 20px/1.35 var(--head); } .micbox .row { margin: 8px 0; } .micbox small { display: block; margin-top: 10px; }
+.mline { font: 800 clamp(26px, 5vw, 38px)/1.25 var(--head); margin: 6px 0; } .mline .g { color: var(--ok); } .mline .r { color: var(--bad); }
+.viet { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 14px; } .viet input { font: 700 26px/1.2 var(--head); text-align: center; width: min(340px, 100%); min-height: 60px; border: 3px solid #E6D3AC; border-radius: 20px; background: #fff; color: var(--ink); } .viet input.ok { background: var(--ok-bg); border-color: var(--ok); } .viet input.bad { background: var(--bad-bg); border-color: var(--bad); } .goi { font: 700 22px/1.3 var(--head); color: var(--soft); }
+.opts.tung { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 10px; max-width: 720px; } .opts.tung .opt { min-height: 56px; padding: 6px 16px; }
+.opts.mot { grid-template-columns: 1fr; } .opts.ba { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bong { display: inline-block; max-width: 620px; margin: 12px auto 2px; padding: 12px 22px; border-radius: 24px 24px 24px 6px; background: #E6F4FF; font: 800 clamp(22px, 4vw, 30px)/1.3 var(--head); }
+.doan { text-align: left; max-width: 680px; margin: 12px auto 0; padding: 14px 18px; border-radius: 20px; background: #FFF7E0; font-size: 20px; line-height: 1.6; } .cauhoi { font: 800 23px/1.35 var(--head); margin: 14px 0 0; }
+#tiles.cot .slots, #tiles.cot .bank { flex-direction: column; align-items: stretch; max-width: 620px; } #tiles.cot .tl { font-size: 20px; line-height: 1.25; padding: 12px 16px; text-align: left; } #tiles.cot .tl.used { display: none; } #tiles.cot .slots small { text-align: center; }
+.ghi { display: grid; gap: 14px; margin-top: 18px; } .ghi .panel { margin: 0; padding: 18px 20px; text-align: left; } .ghi p { margin: 4px 0 10px; } .ghi .vd { display: flex; align-items: center; gap: 12px; font: 800 22px/1.3 var(--head); color: var(--red); } .ghi .vd span { flex: 1; }
+@media (max-width: 980px) { .five { grid-template-columns: repeat(3, minmax(0, 1fr)); } #nav a { font-size: 16px; padding: 0 8px; } }
+@media (max-width: 760px) { .five { grid-template-columns: repeat(2, minmax(0, 1fr)); } #nav a { font-size: 12.5px; padding: 4px 0; white-space: nowrap; } .five .tile:last-child { grid-column: auto; } .opts.ba { grid-template-columns: 1fr; } .doan { font-size: 18px; } }

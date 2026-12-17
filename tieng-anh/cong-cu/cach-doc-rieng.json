@@ -68,5 +68,125 @@
   "There are two beds!",
   "-25%",
   "+25Hz"
+ ],
+ "co/book": [
+  "book",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/girl": [
+  "girl",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/hair": [
+  "hair",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/head": [
+  "head",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/foot": [
+  "foot",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/road": [
+  "road",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/riding": [
+  "riding",
+  "-22%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/shirts": [
+  "shirts",
+  "-22%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/shorts": [
+  "shorts",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/sharks": [
+  "sharks",
+  "-22%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/i": [
+  "I",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/your": [
+  "your",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/notebook": [
+  "notebook",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/nurse": [
+  "nurse",
+  "-4%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/farm": [
+  "farm",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/food-stall": [
+  "food stall",
+  "-4%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/cool": [
+  "cool",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/trousers": [
+  "trousers",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/crow": [
+  "crow",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/ant": [
+  "ant",
+  "-12%",
+  "+0Hz",
+  "cau"
  ]
 }
