@@ -12,8 +12,8 @@
    Tranh: tên trong js/art.js, js/art2.js, tên ảnh trong img/i, hoặc e:🍎. Ghép hai tranh bằng dấu +.
    Sửa hoặc thêm câu, từ thì chạy lại cong-cu/lam-giong-doc.py để có tiếng đọc; chưa chạy thì web tạm dùng giọng của máy. */
 window.LOPS = {};
-window.LOP = (n, text) => {
-  const units = [], stories = []; let u = null, s = null;
+window.LOP = (n, text) => { /* gọi lần nữa cho cùng một lớp thì nối thêm bài (lớp 3: Tập 2) */
+  const { units = [], stories = [] } = LOPS[n] || {}; let u = null, s = null;
   for (const raw of text.split('\n')) {
     const line = raw.trim(); if (!line) continue;
     const cut = (t, c = '|') => t.split(c).map(x => x.trim());

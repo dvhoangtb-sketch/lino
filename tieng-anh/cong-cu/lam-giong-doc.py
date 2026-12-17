@@ -6,7 +6,7 @@
 
 Chạy trong thư mục tieng-anh. Cần: pip install edge-tts numpy faster-whisper, và ffmpeg, node.
 Giọng: en-GB-HollieNeural (nữ), en-GB-OliverNeural (nam) của Microsoft."""
-import asyncio, json, os, re, subprocess, sys
+import asyncio, json, os, re, subprocess, sys, time
 import numpy as np
 
 NU, NAM = "en-GB-HollieNeural", "en-GB-OliverNeural"
@@ -137,6 +137,10 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf8")
     ds = danh_sach()
     if "--nghe" in sys.argv:
+        # thêm --moi 60: chỉ nghe file tạo trong 60 phút gần đây
+        if "--moi" in sys.argv:
+            moc = time.time() - 60 * float(sys.argv[sys.argv.index("--moi") + 1])
+            ds = [d for d in ds if os.path.exists(duong(d[0], d[1])) and os.path.getmtime(duong(d[0], d[1])) > moc]
         nghe(ds)
     elif "--xoa-thua" in sys.argv:
         giu = {duong(g, t) for g, t, _ in ds}

@@ -58,5 +58,15 @@
   "I like the zoo!",
   "-25%",
   "+22Hz"
+ ],
+ "lino/and-whos-that": [
+  "And who's that?",
+  "-25%",
+  "+25Hz"
+ ],
+ "lino/there-are-two-beds": [
+  "There are two beds!",
+  "-25%",
+  "+25Hz"
  ]
 }
