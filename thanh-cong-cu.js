@@ -1,6 +1,7 @@
 /* Lino: the top menu bar.
-   1. The links slide sideways when there is not room for all of them: arrows
-      at the ends, mouse wheel and swipe work, the page you are on is brought
+   1. On a computer every tab shows: the bar measures the room beside the logo
+      and tightens itself step by step (gon-1 … gon-6 in site.css). Only when
+      that is still not enough do the links slide sideways: arrows at the ends, mouse wheel and swipe work, the page you are on is brought
       into view, and the strip nudges once so visitors see there is more.
    2. A language button translates the whole page (our own AI translator in
       /api/dich, results shared by every visitor). The choice is kept for the
@@ -27,7 +28,36 @@
     if (lui) lui.addEventListener('click', function () { di(-1); });
     if (toi) toi.addEventListener('click', function () { di(1); });
     truot.addEventListener('scroll', capNhat, { passive: true });
-    addEventListener('resize', capNhat);
+    /* tighten the bar only as much as this screen, font and language need */
+    var MUC = 6, manRong = matchMedia('(min-width: 861px)'), henDo = 0;
+    function vua() {
+      henDo = 0;
+      var i, goc = document.documentElement;
+      for (i = 1; i <= MUC; i++) dock.classList.remove('gon-' + i);
+      goc.classList.remove('dock-chat');
+      if (manRong.matches) {
+        if (lui) lui.hidden = true;
+        if (toi) toi.hidden = true;
+        var hieu = document.querySelector('.hero__brand, .top');
+        for (i = 0; i <= MUC; i++) {
+          if (i) dock.classList.add('gon-' + i);
+          if (i === 5) goc.classList.add('dock-chat');
+          var phai = hieu ? hieu.getBoundingClientRect().right : 0;
+          dock.style.setProperty('--dock-toi-da', Math.floor(goc.clientWidth - phai - 22 - 16) + 'px');
+          if (truot.scrollWidth <= truot.clientWidth + 1) break;
+        }
+      }
+      capNhat();
+    }
+    function henVua() { if (!henDo) henDo = setTimeout(vua, 30); }
+    addEventListener('resize', henVua);
+    addEventListener('load', henVua);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(henVua);
+    /* the login button arrives later, its words change, a tab may appear, the page may be translated */
+    new MutationObserver(function (ds) {
+      if (ds.some(function (d) { var e = d.target.nodeType === 1 ? d.target : d.target.parentElement; return !(e && e.closest('.dock__mui, .dich__ds')); })) henVua();
+    }).observe(dock, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    vua();
     truot.addEventListener('wheel', function (e) {
       if (truot.scrollWidth <= truot.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       e.preventDefault();
