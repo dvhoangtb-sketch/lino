@@ -18,7 +18,7 @@ GIONG = {
 # chữ viết khác với cách máy cần nhìn để đọc đúng
 DOC = json.load(open("cong-cu/cach-doc.json", encoding="utf8")) if os.path.exists("cong-cu/cach-doc.json") else {}
 # những file cần tốc độ, cao độ riêng: {"giọng/tên": [chữ, tốc độ, cao độ]}
-# thêm "cau" ở cuối: từ rất ngắn, đọc trong câu "The word is: …" cho rõ rồi cắt lấy từ đó
+# thêm "cau" ở cuối: từ rất ngắn, đọc trong câu "The word is: …" cho rõ rồi cắt lấy từ đó; thêm "nam" thì dùng giọng nam
 RIENG = json.load(open("cong-cu/cach-doc-rieng.json", encoding="utf8")) if os.path.exists("cong-cu/cach-doc-rieng.json") else {}
 SR = 24000
 
@@ -84,6 +84,8 @@ async def tao(ds):
         chu = DOC.get(t, t.replace("Viet Nam", "Vietnam"))
         if f"{g}/{ten}" in RIENG:
             chu, rate, pitch, *cau = RIENG[f"{g}/{ten}"]
+            v = NAM if "nam" in cau else v
+            cau = "cau" in cau
         async with chan:
             for lan in range(5):
                 try:

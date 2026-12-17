@@ -188,5 +188,51 @@
   "-12%",
   "+0Hz",
   "cau"
+ ],
+ "co/room": [
+  "room",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/eye": [
+  "eye",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/nori": [
+  "nori.",
+  "-12%",
+  "+0Hz",
+  "nam"
+ ],
+ "co/crayon": [
+  "crayon.",
+  "-12%",
+  "+0Hz"
+ ],
+ "co/sore-throat": [
+  "sore throat.",
+  "-12%",
+  "+0Hz",
+  "nam"
+ ],
+ "co/bird": [
+  "bird",
+  "-12%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/box": [
+  "box.",
+  "-12%",
+  "+0Hz"
+ ],
+ "co/ear": [
+  "ear.",
+  "-12%",
+  "+0Hz",
+  "nam"
  ]
 }
