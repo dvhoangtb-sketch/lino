@@ -374,6 +374,8 @@
   const toMau = (show, c) => { let i = 0; return show.split(' ').map(t => { const n = norm(t).length, x = c.ok.slice(i, i + n); i += n; return n ? `<span class="${x.every(Boolean) ? 'g' : 'r'}">${esc(t)}</span>` : esc(t); }).join(' '); };
   const LOIMIC = 'Micro chưa dùng được. Bố mẹ bấm “Cho phép” micro, hoặc mở trang bằng Chrome hay Safari nhé.';
   function micTu(t) { if (!M) return; M.tu = 1; micSay(t); const r = $('#mr'); if (r) r.innerHTML = btn('micHear', I('spk') + ' Nghe mẫu', 'white') + (mau ? btn('micMe', I('play') + ' Nghe giọng em', 'white') : '') + btn('micOk', 'Em đọc được rồi'); }
+  /* từ đứng một mình dễ nghe nhầm: gửi kèm các từ của bài (đã trộn, không nói đáp án) */
+  const goiY = en => { if (norm(en).length > 2) return ''; const w = WORDS.find(x => x.say === en || x.en === en), L = shuf([en, ...(w ? shuf(w.u.w.filter(x => x !== w)).slice(0, 7).map(x => x.en) : []), ...shuf(WORDS).slice(0, 4).map(x => x.en)].filter((x, i, A) => A.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i)); return '?tu=' + encodeURIComponent(L.join(', ')); };
   function micKq(nghe) {
     if (!M) return; const c = cham(M.en, nghe), pass = c.r >= (c.w.length > 2 ? .7 : 1); M.n++; fx(pass ? 'ok' : 'no'); const tron = c.ok.every(x => x === 2);
     const r = $('#mr'), me = mau ? btn('micMe', I('play') + ' Nghe giọng em', 'white') : '';
@@ -392,7 +394,7 @@
     try { w = await cho; } catch (e) { m.ban = 0; thuam = null; if (m !== M) return; micBtn(); return micTu(e.name === 'NotFoundError' ? 'Máy này không thấy micro.' : LOIMIC); }
     thuam = null; m.ban = 0; if (m !== M || w === 'huy') return; micBtn(w ? 'cho' : ''); if (!w) return micKq('');
     if (mau) URL.revokeObjectURL(mau.src); mau = new Audio(URL.createObjectURL(w)); micSay('Lino đang nghĩ…'); m.ban = 1; const c = new AbortController(), h = window.setTimeout(() => c.abort(), 15000); let chu = null;
-    try { const r = await fetch('/api/nghe-noi', { method: 'POST', body: w, headers: { 'content-type': 'audio/wav' }, signal: c.signal }); if (r.ok) chu = (await r.json()).chu || ''; } catch { } finally { clearTimeout(h); m.ban = 0; }
+    try { const r = await fetch('/api/nghe-noi' + goiY(m.en), { method: 'POST', body: w, headers: { 'content-type': 'audio/wav' }, signal: c.signal }); if (r.ok) chu = (await r.json()).chu || ''; } catch { } finally { clearTimeout(h); m.ban = 0; }
     if (m !== M) return; micBtn(); if (chu != null) return micKq(chu);
     if (SR) { boNghe = 'sr'; return micSay('Bộ nghe đang bận. Em bấm mic đọc lại một lần nữa nhé!'); } micTu('Bộ nghe đang bận. Em nghe lại giọng mình rồi tự chấm nhé.');
   };

@@ -1,5 +1,5 @@
 /* Lino: nghe bé đọc tiếng Anh trong /tieng-anh/ (luyện nói bằng mic).
-   POST ?cau=<câu mẫu>, thân là WAV 16 kHz một kênh (tối đa khoảng 12 giây).
+   POST ?tu=<các từ của bài, cách nhau dấu phẩy>, thân là WAV 16 kHz một kênh (tối đa khoảng 12 giây).
    → { chu: 'những gì máy nghe được' }
    Đoạn ghi âm chỉ đi qua Workers AI để đổi thành chữ, KHÔNG lưu vào KV hay R2.
    Hết lượt AI miễn phí trong ngày hoặc AI lỗi → 503, trang tự chuyển sang bộ nghe
@@ -21,13 +21,14 @@ export async function onRequestPost({ request, env }) {
   if (b.length > LON_NHAT) return json({ loi: 'Đoạn ghi âm quá dài.' }, 413);
   if (b.length < 3000 || String.fromCharCode(...b.slice(0, 4)) !== 'RIFF') return json({ loi: 'Không có tiếng.' }, 400);
 
+  const tu = (url.searchParams.get('tu') || '').replace(/[^A-Za-z' ,-]/g, '').slice(0, 260);
   let s = '';
   for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
   try {
     const r = await env.AI.run(MO_HINH, {
       audio: btoa(s), task: 'transcribe', language: 'en', vad_filter: false, condition_on_previous_text: false,
-      /* gợi ý ngữ cảnh chung; không đưa câu mẫu vào để máy không đoán theo đáp án */
-      initial_prompt: 'A young child in Vietnam reads a simple English word or sentence aloud.'
+      /* gợi ý là từ của CẢ bài (đã trộn), không nói đáp án là từ nào: máy đỡ nghe nhầm từ ngắn mà vẫn phân biệt được đọc sai */
+      initial_prompt: tu ? 'Words from the English lesson: ' + tu + '.' : 'A child reads a simple English sentence aloud.'
     });
     return json({ chu: String((r && r.text) || '').trim().slice(0, 400) });
   } catch (e) {
