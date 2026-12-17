@@ -234,5 +234,27 @@
   "-12%",
   "+0Hz",
   "nam"
+ ],
+ "mia/what-food-will-we-have": [
+  "What food will we have?",
+  "-18%",
+  "+0Hz"
+ ],
+ "co/hes-fourteen": [
+  "He's fourteen.",
+  "+0%",
+  "+8Hz"
+ ],
+ "co/this-is-my-father-hes-tall": [
+  "This is my father. He's tall.",
+  "-12%",
+  "+0Hz",
+  "nam"
+ ],
+ "co/where-are-the-crayons": [
+  "Where are the crayons?",
+  "-25%",
+  "+0Hz",
+  "nam"
  ]
 }
