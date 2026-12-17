@@ -57,10 +57,17 @@
     const id = ++talk; synth?.cancel(); player.pause();
     if (!cfg.voice) { if (cb) later(() => id === talk && cb(), 900); return; }
     let over = 0, alt = 0; const fin = () => { if (!over++ && id === talk) { $$('.spk.on').forEach(b => b.classList.remove('on')); cb?.(); } }, back = () => { if (!alt++ && id === talk) speak(t, fin, who); };
-    player.onended = fin; player.onerror = back; player.src = file(t, who); player.defaultPlaybackRate = player.playbackRate = cfg.rate; player.play()?.catch(e => e.name !== 'AbortError' && back());
+    player.onended = fin; player.onerror = back; player.src = kho.get(file(t, who)) || file(t, who); player.defaultPlaybackRate = player.playbackRate = cfg.rate; player.play()?.catch(e => e.name !== 'AbortError' && back());
+    if (!player.src.startsWith('blob:')) lay(file(t, who)).then(u => { if (id !== talk || over || alt || player.currentTime > 0) return; if (!u) { player.pause(); return back(); } player.src = u; player.defaultPlaybackRate = player.playbackRate = cfg.rate; player.play()?.catch(e => e.name !== 'AbortError' && back()); });
   }
   const hush = () => { talk++; synth?.cancel(); player.pause(); $$('.spk.on').forEach(b => b.classList.remove('on')); };
-  const warm = L => L.forEach(t => fetch(file(t), { priority: 'low' }).catch(() => { })); /* tải trước để bấm là nghe ngay */
+  /* tải sẵn vào bộ nhớ để bấm là nghe ngay; mạng kẹt quá 2,5 giây thì bỏ, tải lại, tối đa 3 lần */
+  const kho = new Map(), dang = new Map();
+  const lay = f => kho.has(f) ? Promise.resolve(kho.get(f)) : dang.get(f) || (p => (dang.set(f, p), p.finally(() => dang.delete(f)), p))((async () => {
+    for (let n = 0; n < 3; n++) { const c = new AbortController(), h = setTimeout(() => c.abort(), 2500); try { const r = await fetch(n ? f + '?l=' + n : f, { signal: c.signal }); if (r.status === 404) return ''; if (r.ok) { const u = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'audio/mpeg' })); kho.set(f, u); return u; } } catch { } finally { clearTimeout(h); } }
+    return '';
+  })());
+  const warm = async L => { const q = L.map(x => [].concat(x)); await Promise.all([1, 2, 3, 4].map(async () => { while (q.length) await lay(file(...q.shift())); })); };
   let ac; function fx(k) {
     if (!cfg.fx) return; try {
       ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
@@ -125,7 +132,7 @@
 
   /* ----- thẻ từ ----- */
   let fc = {};
-  function card(id) { const u = U[id]; sel = [id]; save('sel', sel); fc = { u, tab: 'card', mode: 0, i: 0, list: [...u.w], flip: 0 }; show(`<div class="wrap page slim"><div class="head2"><a class="btn white" href="${hr('hoc-tu')}">${I('back')} Đổi bài</a><span class="chip">${u.no}: ${u.en}</span></div><div class="panel" id="fc"></div></div>`, 'hoc-tu'); onKey = fcKey; fcDraw(); warm(u.w.map(w => w.say)); }
+  function card(id) { const u = U[id]; sel = [id]; save('sel', sel); fc = { u, tab: 'card', mode: 0, i: 0, list: [...u.w], flip: 0 }; show(`<div class="wrap page slim"><div class="head2"><a class="btn white" href="${hr('hoc-tu')}">${I('back')} Đổi bài</a><span class="chip">${u.no}: ${u.en}</span></div><div class="panel" id="fc"></div></div>`, 'hoc-tu'); onKey = fcKey; fcDraw(); warm([...u.w.map(w => w.say), ...u.s.map(s => s.en)]); }
   const fcKey = e => { if (fc.tab !== 'card' || e.target.closest('input,select')) return; if (e.key === 'ArrowRight') A.fcGo('1'); else if (e.key === 'ArrowLeft') A.fcGo('-1'); else if (e.key === ' ' && !e.target.closest('button,a')) { e.preventDefault(); A.flip(); } };
   function fcDraw() {
     const { u, tab, mode, list, i } = fc, w = list[i], k = u.w.filter(x => known[x.id]).length;
@@ -353,7 +360,7 @@
   let B = null;
   function shelf() { show(`<div class="wrap page"><h1>Truyện tranh</h1><p class="lead">Những truyện ngắn vui kể về Lino, Mia và Nam.</p><div class="books" style="margin-top:20px">${STORIES.map(s => `<a class="tile" href="${hr(s.id)}">${ART.scene(s.scene)}<span><span class="no">${s.unit}</span><b>${s.t}</b></span></a>`).join('')}</div></div>`, 'truyen'); }
   function story(s) {
-    B = { s, q: 0, ok: 0 }; const i = STORIES.indexOf(s), nx = STORIES[i + 1];
+    B = { s, q: 0, ok: 0 }; warm(s.l.map(([w, t]) => [t, w])); const i = STORIES.indexOf(s), nx = STORIES[i + 1];
     show(`<div class="wrap page"><div class="head2"><a class="btn white" href="${hr('truyen')}">${I('back')} Tủ truyện</a><span class="chip">${s.unit}</span></div><div class="read"><div class="l">${ART.scene(s.scene)}<h1>${s.t}</h1><div class="row">${btn('bPlay', I('play') + ' Nghe cả truyện', '', 'id="bp"')}${btn('bVi', 'Xem nghĩa', 'white', 'aria-pressed="false" id="bv"')}${btn('bSh', I('mic') + ' Đọc theo', 'sun')}</div></div>
       <div><div class="lines">${s.l.map(([w, t, vi], k) => `<button class="ln" data-a="bLine|${k}"><span class="who">${s.ten[w] || w}</span><span><b>${esc(t)}</b><small>${vi}</small></span></button>`).join('')}</div><div class="panel quiz3" id="bq"></div>${nx ? `<div class="row" style="margin-top:20px">${btn('go|' + nx.id, 'Truyện tiếp: ' + nx.t + ' ' + I('next'), 'white')}</div>` : ''}</div></div></div>`, 'truyen'); bQ();
   }
