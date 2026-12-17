@@ -38,7 +38,7 @@
       if (manRong.matches) {
         if (lui) lui.hidden = true;
         if (toi) toi.hidden = true;
-        var hieu = document.querySelector('.hero__brand, .top');
+        var hieu = document.querySelector('.top');
         for (i = 0; i <= MUC; i++) {
           if (i) dock.classList.add('gon-' + i);
           if (i === 5) goc.classList.add('dock-chat');
@@ -80,6 +80,11 @@
       }, 1400);
     }
   }
+
+  /* the pinned logo gets its white plate once the page has moved */
+  function nenLogo() { document.documentElement.classList.toggle('da-cuon', scrollY > 30); }
+  addEventListener('scroll', nenLogo, { passive: true });
+  nenLogo();
 
   /* ------------------------------------------------------------ language
      Our own translator: the page text goes to /api/dich (Cloudflare AI,

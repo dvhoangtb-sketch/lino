@@ -136,11 +136,17 @@ font[style] { background: none !important; box-shadow: none !important; }
 .sheet__panel a + a { border-top: 1px solid color-mix(in srgb, var(--sc-ink) 7%, transparent); }
 
 /* -------------------------------------------------------- subpage header -- */
-.top { position: absolute; z-index: 5; left: var(--sc-gutter); top: 22px; display: flex; align-items: center; gap: 16px; }
+/* Logo + slogan stay in the top left corner while the page scrolls. Once the page
+   has moved (html.da-cuon, thanh-cong-cu.js) a white plate keeps them readable.
+   Keep .top outside <main>: the owner's brightness filter there would unpin it. */
+.top { position: fixed; z-index: 49; left: 16px; top: 18px; display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 12px; border-radius: 999px;
+  transition: background-color 220ms var(--ease), box-shadow 220ms var(--ease), top 300ms var(--ease); }
+html.da-cuon .top { background: color-mix(in srgb, #fff 94%, transparent);
+  box-shadow: var(--sc-e2, 0 8px 24px -10px hsl(352 55% 18% / 0.3)), inset 0 0 0 1px color-mix(in srgb, var(--sc-ink) 8%, transparent); }
 .top a { display: block; border-radius: 10px; }
-.top img { height: 46px; width: auto; max-width: none; display: block; }
-.top__slogan { padding-left: 16px; border-left: 2px solid color-mix(in srgb, var(--red) 30%, transparent);
-  font: italic 600 1.08rem/1.25 "Noto Serif", "Times New Roman", Georgia, serif; color: var(--red); white-space: nowrap; }
+.top img { height: 36px; width: auto; max-width: none; display: block; }
+.top__slogan { padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--red) 30%, transparent);
+  font: italic 600 0.88rem/1.25 "Noto Serif", "Times New Roman", Georgia, serif; color: var(--red); white-space: nowrap; }
 .top__slogan span { display: block; }
 
 /* --------------------------------------------------------------------- chat -- */
@@ -306,9 +312,9 @@ font[style] { background: none !important; box-shadow: none !important; }
   .dock__call span { display: none; }
   .dock .btn { flex: 1; min-width: 0; padding-inline: 14px; }
   html:not([lang="vi"]) .dock .btn { white-space: normal; text-align: center; font-size: 0.86rem; line-height: 1.15; padding-inline: 10px; }
-  .top img { height: 34px; }
-  .top { top: 14px; gap: 10px; }
-  .top__slogan { padding-left: 10px; font-size: 0.86rem; }
+  .top img { height: 28px; }
+  .top { left: 8px; top: 8px; gap: 9px; padding: 6px 14px 6px 10px; }
+  .top__slogan { padding-left: 9px; font-size: 0.74rem; }
 
   .chat-fab { right: 14px; bottom: calc(var(--dock-h) + 14px + env(safe-area-inset-bottom, 0px)); width: 56px; min-height: 56px; padding: 0; justify-content: center;
     transition: transform 260ms var(--ease), opacity 220ms var(--ease), bottom 320ms var(--ease); }
@@ -385,7 +391,7 @@ html.xa-mo { overflow: hidden; }
   .dock.gon-4 .dock__ph svg { display: block; }
   .dock.gon-4 .dock__ph span { display: none; }
   .dock.gon-6 .dock__truot a { padding: 0 5px; font-size: 0.84rem; }
-  html.dock-chat .hero__slogan, html.dock-chat .top__slogan { display: none; }
+  html.dock-chat .top__slogan { display: none; }
 }
 @media (max-width: 860px) {
   .dock__dich { padding: 0 10px; }

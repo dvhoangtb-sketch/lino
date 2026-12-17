@@ -25,22 +25,16 @@
 <link rel="preload" as="image" href="assets/group.webp" media="(min-width: 861px)">
 <link rel="preload" as="image" href="assets/group-m.webp" media="(max-width: 860px)">
 <link rel="stylesheet" href="scrollcraft.css?v=202612031200">
-<link rel="stylesheet" href="site.css?v=202612171545">
+<link rel="stylesheet" href="site.css?v=202612172010">
 <script>document.documentElement.classList.add('js');</script>
 <style>
 
   /* ---------------------------------------------------------------- hero -- */
   .hero__stage { background: var(--paper); --mx: 0; --my: 0; }
-  .hero__brand { position: absolute; z-index: 5; left: var(--sc-gutter); top: 22px; display: flex; align-items: center; gap: 16px; }
-  .hero__logo { display: block; border-radius: 10px; }
-  .hero__slogan { padding-left: 16px; border-left: 2px solid color-mix(in srgb, var(--red) 30%, transparent);
-    font: italic 600 1.08rem/1.25 "Noto Serif", "Times New Roman", Georgia, serif; color: var(--red); letter-spacing: 0.005em; white-space: nowrap; }
-  .hero__slogan span { display: block; }
   @media (prefers-reduced-motion: no-preference) {
     .hero__slogan { animation: slogan-in 900ms var(--ease) 350ms both; }
     @keyframes slogan-in { from { opacity: 0; transform: translateX(-10px); clip-path: inset(0 100% 0 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
   }
-  .hero__logo img { width: auto; height: 46px; max-width: none; display: block; }
   .scene {
     --W: min(55vw, 108svh);
     position: absolute; right: var(--sc-gutter); top: 50%; translate: 0 -47%;
@@ -426,8 +420,6 @@
   /* --------------------------------------------------------------- phone -- */
   @media (max-width: 860px) {
 
-    .hero__brand { top: 14px; gap: 10px; } .hero__logo img { height: 34px; }
-    .hero__slogan { padding-left: 10px; font-size: 0.86rem; }
     .scene { --W: min(calc(100vw - var(--sc-gutter) * 2), 64svh); right: auto; left: var(--sc-gutter); top: 47svh; translate: none; }
     .pl--far { right: 34%; top: -46%; font-size: calc(var(--W) * 0.6); }
     .pl--subject { border-radius: 14px; } .pl--subject img { border-radius: 9px; }
@@ -568,16 +560,19 @@
   </nav>
 </div>
 
+<div class="top">
+  <a href="/" data-home aria-label="Lino, về trang chủ"><img src="assets/logo-word.webp" width="640" height="267" alt="Lino"></a>
+  <p class="top__slogan hero__slogan">Học ngôn ngữ, <span>chạm tương lai!</span></p>
+</div>
+
 <main id="top">
 
   <!-- 1 · RECOGNITION. Four planes on a short pin: sound rings, the far letterform,
        the whole class as a photo print, the word cards in front. Copy rides at 1x. -->
   <section class="hero" data-sc-act="pin" data-sc-span="1.9">
     <div data-sc-stage class="hero__stage">
-      <div class="hero__brand">
-        <a class="hero__logo" href="/" data-home aria-label="Lino, về trang chủ"><img src="assets/logo-word.webp" width="640" height="267" alt="Lino"></a>
-        <p class="hero__slogan">Học ngôn ngữ, <span>chạm tương lai!</span></p>
-      </div>
+      <!-- giữ chỗ: logo đã dời ra ngoài main; bỏ ô này là lệch vị trí các khối chủ đã chỉnh trong ?sua -->
+      <div hidden></div>
 
       <div class="scene">
         <div class="pl pl--far" aria-hidden="true">ai</div>
@@ -1045,7 +1040,7 @@
 </main>
 
 <script src="chinh-sua/ap-dung.js?v=202612031200"></script>
-<script src="trang-tri.js?v=202612031200"></script>
+<script src="trang-tri.js?v=202612172010"></script>
 <script src="tep-chung.js?v=202612031200"></script>
 <script src="feedback/feedback.js?v=202612031200"></script>
 <script src="data/cau-hinh.js?v=202612031200"></script>
@@ -1053,7 +1048,7 @@
 <script src="scrollcraft.js?v=202612031200"></script>
 <script src="site.js?v=202612031200"></script>
 <script src="dang-nhap-ph.js?v=202612061855"></script>
-<script src="thanh-cong-cu.js?v=202612171545"></script>
+<script src="thanh-cong-cu.js?v=202612172010"></script>
 <script>
 ScrollCraft.mount(document.body);
 
