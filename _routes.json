@@ -21,7 +21,8 @@
     "/api/*",
     "/data/tai-lieu.js",
     "/CLAUDE.md",
-    "/apps-script/*"
+    "/apps-script/*",
+    "/luyen-thi/cong-cu/*"
   ],
   "exclude": []
 }

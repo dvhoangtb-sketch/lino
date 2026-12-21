@@ -11,7 +11,7 @@ export async function onRequest(ctx) {
   var url = new URL(request.url);
   var path = url.pathname.replace(/\/+/g, '/');
   /* files that only belong in the GitHub repo, not on the website */
-  if (path === '/CLAUDE.md' || path.indexOf('/apps-script/') === 0) {
+  if (path === '/CLAUDE.md' || path.indexOf('/apps-script/') === 0 || path.indexOf('/luyen-thi/cong-cu/') === 0) {
     return new Response('Không tìm thấy trang.', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
   /* the Tài liệu library is for listed parents while the owner has login switched on */

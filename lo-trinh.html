@@ -128,6 +128,7 @@
       <a href="/" data-home>Trang chủ</a>
       <a href="/bai-tap">Bài tập</a>
       <a href="/tieng-anh/">Tiếng Anh 1–5</a>
+      <a href="/luyen-thi/">Luyện thi</a>
       <a href="/tai-lieu">Tài liệu</a>
       <a href="/phat-am">Phát âm</a>
       <a href="/video-hoc">Video học</a>
@@ -152,6 +153,7 @@
     <a href="/bai-tap">Bài tập về nhà <small>Theo lớp</small></a>
     <a href="/tai-lieu">Tài liệu bài tập <small>Theo độ tuổi</small></a>
     <a href="/tieng-anh/">Học tiếng Anh lớp 1 đến lớp 5 <small>Thẻ từ, trò chơi, truyện tranh</small></a>
+    <a href="/luyen-thi/">Luyện thi Cambridge <small>Starters, Movers, Flyers</small></a>
     <a href="/phat-am">Luyện phát âm cùng con <small>5 phút mỗi tối</small></a>
     <a href="/video-hoc">Video học cùng con <small>Kênh YouTube Lino</small></a>
     <a href="/lo-trinh">Lộ trình chứng chỉ <small>Bạn đang ở đây</small></a>
@@ -233,6 +235,7 @@ ScrollCraft.mount(document.body);
     seg.innerHTML = TAB.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-pressed="' + (chon === t[0]) + '">' + t[1] + '</button>'; }).join('');
     var m = D[chon];
     ld.innerHTML = '<p class="ld__gioi">' + esc(m.gioi) + '</p>' +
+      (chon === 'cambridge' ? '<p class="ld__gioi"><a class="btn" href="/luyen-thi/">Cho con luyện đề Starters · Movers · Flyers, tự chấm điểm →</a></p>' : '') +
       '<div class="duong">' + m.chang.map(function (c, i) {
         return '<article class="chang"><span class="chang__nut" aria-hidden="true">' + esc(c.cefr) + '</span>' +
           '<div class="chang__the"><h3>' + esc(c.ten) + '<span>' + esc(c.tuoi) + '</span></h3>' +

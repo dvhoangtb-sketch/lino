@@ -1,0 +1,93 @@
+/* Danh sách đề luyện thi, do cong-cu/dung-de.py tạo. */
+window.LT_DS = [
+{
+"id": "g3-t1",
+"thu": "g3",
+"cap": "starters",
+"sach": "Global 3 x Cam",
+"ten": "Test 1",
+"chu": "Unit 1 · Hello",
+"v": 1
+},
+{
+"id": "g3-t2",
+"thu": "g3",
+"cap": "starters",
+"sach": "Global 3 x Cam",
+"ten": "Test 2",
+"chu": "Unit 2 · Our names",
+"v": 1
+},
+{
+"id": "g3-t3",
+"thu": "g3",
+"cap": "starters",
+"sach": "Global 3 x Cam",
+"ten": "Test 3",
+"chu": "Unit 3 · Our friends",
+"v": 1
+},
+{
+"id": "g3-t4",
+"thu": "g3",
+"cap": "starters",
+"sach": "Global 3 x Cam",
+"ten": "Test 4",
+"chu": "Unit 4 · Our bodies",
+"v": 1
+},
+{
+"id": "g3-t5",
+"thu": "g3",
+"cap": "starters",
+"sach": "Global 3 x Cam",
+"ten": "Test 5",
+"chu": "Unit 5 · My hobbies",
+"v": 1
+},
+{
+"id": "g3-t6",
+"thu": "g3",
+"cap": "starters",
+"sach": "Global 3 x Cam",
+"ten": "Test 6",
+"chu": "Unit 6 · Our school",
+"v": 1
+},
+{
+"id": "g3-t7",
+"thu": "g3",
+"cap": "starters",
+"sach": "Global 3 x Cam",
+"ten": "Test 7",
+"chu": "Unit 7 · Classroom instructions",
+"v": 1
+},
+{
+"id": "g3-t8",
+"thu": "g3",
+"cap": "starters",
+"sach": "Global 3 x Cam",
+"ten": "Test 8",
+"chu": "Unit 8 · My school things",
+"v": 1
+},
+{
+"id": "g3-t9",
+"thu": "g3",
+"cap": "starters",
+"sach": "Global 3 x Cam",
+"ten": "Test 9",
+"chu": "Unit 9 · Colours",
+"v": 1
+},
+{
+"id": "g3-t10",
+"thu": "g3",
+"cap": "starters",
+"sach": "Global 3 x Cam",
+"ten": "Test 10",
+"chu": "Unit 10 · Break time activities",
+"v": 1
+}
+];
