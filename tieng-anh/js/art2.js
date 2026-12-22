@@ -205,7 +205,7 @@
     return /[^\x00-\x7f]/.test(n) ? em(n) : im(n, 4, 4, 112);
   };
   const plain = n => !P[n] && /^[\w-]+$/.test(n);
-  ART.pic = n => plain(n) ? `<img src="img/i/${n}.webp" alt="" width="224" height="224" decoding="async">` : `<svg viewBox="0 0 120 120" aria-hidden="true">${body(n)}</svg>`;
+  ART.pic = n => plain(n) ? `<img src="img/i/${n}.webp?v=8" alt="" width="224" height="224" decoding="async">` : `<svg viewBox="0 0 120 120" aria-hidden="true">${body(n)}</svg>`;
 
   /* ---------- cảnh truyện ---------- */
   const W = (b = '') => b, full = (f) => `<rect width="480" height="300" fill="${f}"/>`;
