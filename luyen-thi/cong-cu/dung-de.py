@@ -88,7 +88,7 @@ def main(bo, lam=None):
             for so, pt in enumerate(de.get(k, []), 1):
                 pt = dict(pt); so = pt.pop('so', so)
                 loi = doan(S['nghe'].get(so, [])) if k == 'nghe' else {}
-                o = {'so': so, 'kieu': pt['kieu'], 'de': pt.get('de') or DE[k][pt['kieu']], 'vi': pt.get('vi', VI[k].get(pt['kieu'], ''))}
+                o = {'so': so, 'kieu': pt['kieu'], 'de': pt.get('de') or DE[k].get(pt['kieu'], ''), 'vi': pt.get('vi', VI[k].get(pt['kieu'], ''))}
                 if k == 'nghe':
                     if pt.get('am'): o['am'] = am(pt['am'])
                     elif S['nghe'].get(so) and not pt.get('am_cau'): o['loi'] = gop_loi([x for x in S['nghe'][so] if bo_loi(x)])
@@ -104,16 +104,19 @@ def main(bo, lam=None):
                     o['cau'] = [{'diem': c[0], 'dap': c[1], 'hoi': c[2] if len(c) > 2 else ''} for c in pt['cau']]
                 elif K == 'viet':
                     if pt.get('anh'): o['anh'] = h(pt['anh'])
-                    if pt.get('vd'): o['vd'] = [{'hoi': v[0], 'dap': v[1]} for v in pt['vd']]
+                    if pt.get('vd'): o['vd'] = [{'hoi': v[0], 'dap': v[1], **({'truoc': v[2]} if len(v) > 2 else {})} for v in pt['vd']]
                     o['cau'] = []
                     for c in pt['cau']:
                         c = c if isinstance(c, dict) else {'hoi': c[0], 'dap': c[1]}
                         q = {'hoi': c.get('hoi', ''), 'dap': c['dap'] if isinstance(c['dap'], list) else [c['dap']]}
-                        for x in ('truoc', 'sau', 'giai', 'chu'):
+                        for x in ('truoc', 'sau', 'giai', 'chu', 'goi'):
                             if c.get(x): q[x] = c[x]
                         if c.get('anh'): q['anh'] = h(c['anh'])
+                        if pt.get('tu'): q['kieuTu'] = 1  # điền từ vào câu (không phải trả lời câu hỏi)
                         o['cau'].append(q)
                 elif K == 'chon':
+                    for x in ('van', 'khac'):  # van: đoạn văn đọc hiểu; khac: chọn từ khác nhóm
+                        if pt.get(x): o[x] = pt[x]
                     if pt.get('anh'): o['anh'] = h(pt['anh'])
                     if 'hinh' in pt:  # tranh A/B/C: lấy lần lượt 3 hình một câu trên các trang đã cho
                         L = hinh_trang(pt['hinh']); n = pt.get('so_chon', 3)
@@ -144,9 +147,24 @@ def main(bo, lam=None):
                     if pt.get('vd'): o['vd'] = {'anh': h(pt['vd'][0]), 'dap': pt['vd'][1]}
                     o['cau'] = [{'anh': h(c[0]), 'chu': c[1], 'dap': c[2], 'giai': c[3] if len(c) > 3 else ''} for c in pt['cau']]
                 elif K == 'ghep':  # ghép câu với tranh A–E
-                    o['hinh'] = {a: h(x) for a, x in pt['hinh'].items()}
+                    if pt.get('the'): o['the'] = pt['the']  # ghép với thẻ chữ thay cho tranh
+                    else: o['hinh'] = {a: h(x) for a, x in pt['hinh'].items()}
                     if pt.get('vd'): o['vd'] = {'hoi': pt['vd'][0], 'dap': pt['vd'][1]}
-                    o['cau'] = [{'hoi': c[0], 'dap': c[1]} for c in pt['cau']]
+                    o['cau'] = [{'hoi': c[0], 'dap': c[1], **({'anh': h(c[2])} if len(c) > 2 else {})} for c in pt['cau']]
+                    for c in o['cau']:
+                        if c['dap'] not in (pt.get('the') or pt['hinh']): raise SystemExit(f'Đề {t}: không có thẻ {c["dap"]}')
+                elif K == 'cau':  # xếp thẻ từ thành câu: {tu: [...], dap: [...], dapLai, anh, giai}
+                    if pt.get('vd'): o['vd'] = pt['vd']
+                    o['cau'] = []
+                    khu = lambda w: sorted(re.sub(r"[^a-z0-9' ]+", ' ', w.lower().replace('’', "'")).split())
+                    for c in pt['cau']:
+                        q = {'tu': c['tu'], 'dap': [c['dap']] if isinstance(c['dap'], str) else c['dap']}
+                        for d in q['dap']:
+                            if khu(d) != khu(' '.join(c['tu'])): raise SystemExit(f'Đề {t}: thẻ từ không xếp được thành "{d}"')
+                        for x in ('dapLai', 'giai'):
+                            if c.get(x): q[x] = c[x]
+                        if c.get('anh'): q['anh'] = h(c['anh'])
+                        o['cau'].append(q)
                 elif K == 'chu':  # điền chữ cái còn thiếu: [hình, "_ail", "s", nghĩa]
                     if pt.get('vd'): o['vd'] = {'anh': h(pt['vd'][0]), 'tu': pt['vd'][1], 'dap': pt['vd'][2]}
                     o['cau'] = []
@@ -157,6 +175,9 @@ def main(bo, lam=None):
                     o.update(doan=pt['doan'], vd=pt.get('vd', ''), hop=[{'t': w if isinstance(w, str) else w[0], **({'anh': h(w[1])} if not isinstance(w, str) and len(w) > 1 and w[1] else {})} for w in pt['hop']])
                     if pt.get('tieu'): o['tieu'] = pt['tieu']
                     o['cau'] = [{'dap': c if isinstance(c, list) else [c]} for c in pt['cau']]
+                    for i, c in enumerate(o['cau']):  # anh_cho: tranh cạnh chỗ trống; goi: gợi ý chữ đầu
+                        if pt.get('anh_cho', {}).get(str(i + 1)): c['anh'] = h(pt['anh_cho'][str(i + 1)])
+                        if pt.get('goi', {}).get(str(i + 1)): c['goi'] = pt['goi'][str(i + 1)]
                 if k == 'nghe':  # gắn lời bài nghe vào từng câu để chữa bài
                     for i, c in enumerate(o['cau']):
                         L = pt.get('loi', {}).get(str(i + 1)) or (loi.get(pt['loi_tu'][i]) if pt.get('loi_tu') else loi.get(i + 1))
@@ -167,6 +188,16 @@ def main(bo, lam=None):
                         if g: c['giai'] = g
                 P.append(o)
             if P: kn[k] = P
+        if de.get('noi'):  # phần Nói: tiếng đọc do lam-giong-noi.py tạo sẵn (tT-noi-P-Ih.mp3 câu hỏi, ...m.mp3 câu mẫu)
+            kn['noi'] = []
+            for p, pt in enumerate(de['noi'], 1):
+                o = {'so': p, 'kieu': pt['kieu'], 'de': pt['de'], 'cau': []}
+                if pt.get('anh'): o['anh'] = h(pt['anh'])
+                for i, c in enumerate(pt['cau'], 1):
+                    q = {'hoi': c[0], 'am': am(f't{t}-noi-{p}-{i}h.mp3')}
+                    if len(c) > 1: q.update(mau=c[1], vi=c[2], amMau=am(f't{t}-noi-{p}-{i}m.mp3'))
+                    o['cau'].append(q)
+                kn['noi'].append(o)
         id_ = f'{bo}-t{t}'
         json.dump({'id': id_, 'cap': soan['cap'], 'sach': soan['sach'], 'ten': f"{soan.get('ten', 'Test')} {t}", 'chu': de.get('chu', ''), 'kn': kn},
                   open(os.path.join(GOC, 'de', id_ + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

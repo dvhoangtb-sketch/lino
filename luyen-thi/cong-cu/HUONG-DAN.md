@@ -55,5 +55,17 @@ Nguồn: Drive `CAM & GLOBAL/GRADE 2/SEMESTER TEST/ĐỀ 1…4` (Word/PDF + mp3)
   `chu` điền một chữ cái (`cau` [[hình, "_ail", "s", nghĩa]]); `viet` có `chu` = số chữ cái của từ thiếu nằm trong câu.
 - Thêm lớp khác: thêm `lop3`… vào `CAP` và `soan/hk3.json` (`"cap":"lop3"`, `"ten":"Đề"`).
 
+## Đề học kỳ lớp 3, 4, 5 (bộ `hk3`, `hk4`, `hk5`)
+Nguồn: Drive `CAM & GLOBAL/GRADE N/SEMESTER TEST/ĐỀ 1…4`, chỉ lấy trong mục này. Các bước:
+1. Word xuất PDF → `C:/lkv-cam/hkN/nguon/deT.pdf` (đề 1–3 lớp 3 lưu thêm .docx để lấy hình gốc); mp3 → `am/tT-pP.mp3`.
+2. `python -X utf8 luyen-thi/cong-cu/lay-hinh-hk345.py` → hình `TPP-KK.webp` (T đề, PP trang, KK thứ tự), hình lớp 3 dính chung thì cắt theo bảng `CAT`.
+3. Lớp 5: `lam-giong-noi.py hk5` tạo tiếng đọc phần Nói và cho máy nghe lại. Rồi `dung-de.py hkN`.
+- Dạng thêm: `ghep` ở phần nghe (nghe rồi chọn tranh, câu có thể kèm hình thứ ba), `ghep` có `the` {A: chữ} (ghép với thẻ chữ);
+  `cau` xếp thẻ từ thành câu (`tu`, `dap` một hoặc nhiều câu, `dapLai`, `anh`; máy báo lỗi nếu thẻ không xếp được thành đáp án);
+  `chon` có `van` (đoạn văn, dùng cho True/False) hoặc `khac` (chọn từ khác nhóm); `dien` có `hop: []` + `anh_cho`, `goi` (gõ từ theo hình);
+  `viet` có `tu: 1` (điền từ vào câu, `goi` gợi ý chữ đầu); khoá `noi` ở cấp đề = phần Nói (`js/mic.js`, không tính điểm).
+- Lớp 5 đề 1–3 trên Drive chỉ có tờ Speaking và file nghe: câu hỏi nghe do Lino soạn theo file nghe. Có đề giấy thì thay vào `soan/hk5/t01–t03.json`.
+- Đáp án in sai đã sửa: lớp 3 đề 1 (nghe 2, đọc 3, đọc 4), lớp 4 đề 4 (đọc 1 câu 3), lớp 4 đề 1 (nghe 2: tranh in Friday, file nghe là Sunday).
+
 ## Câu hướng dẫn mỗi phần
 Trang tự viết theo dạng bài và số ví dụ (`chiDan` trong `js/luyen-thi.js`), theo thao tác trên web: bấm, gõ. `de`, `vi` trong file soạn chỉ ghi lại chữ trên đề giấy, không hiện ra. Thêm dạng bài mới thì thêm một `case` vào `chiDan`.
