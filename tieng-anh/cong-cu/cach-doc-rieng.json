@@ -285,5 +285,28 @@
   "He's kicking a ball.",
   "-22%",
   "+22Hz"
+ ],
+ "co/crayons": [
+  "crayons",
+  "-22%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/can-nam-play-chess": [
+  "Can Nam play chess?",
+  "-12%",
+  "+0Hz",
+  "nam"
+ ],
+ "co/wheres-the-art-room": [
+  "Where's the art room?",
+  "-10%",
+  "+0Hz",
+  "nam"
+ ],
+ "mia/is-it-next-to-the-art-room": [
+  "Is it next to the art-room?",
+  "-6%",
+  "+14Hz"
  ]
 }
