@@ -88,10 +88,11 @@ def main(bo, lam=None):
             for so, pt in enumerate(de.get(k, []), 1):
                 pt = dict(pt); so = pt.pop('so', so)
                 loi = doan(S['nghe'].get(so, [])) if k == 'nghe' else {}
-                o = {'so': so, 'kieu': pt['kieu'], 'de': pt.get('de', DE[k][pt['kieu']]), 'vi': pt.get('vi', VI[k].get(pt['kieu'], ''))}
+                o = {'so': so, 'kieu': pt['kieu'], 'de': pt.get('de') or DE[k][pt['kieu']], 'vi': pt.get('vi', VI[k].get(pt['kieu'], ''))}
                 if k == 'nghe':
                     if pt.get('am'): o['am'] = am(pt['am'])
                     elif S['nghe'].get(so) and not pt.get('am_cau'): o['loi'] = gop_loi([x for x in S['nghe'][so] if bo_loi(x)])
+                if pt.get('thang'): o['thang'] = pt['thang']  # điểm của phần (đề học kỳ, thang 10)
                 K = pt['kieu']
                 if K == 'noi':
                     o.update(anh=h(pt['anh']), ten=pt['ten'], diem=pt['diem'])
@@ -108,7 +109,7 @@ def main(bo, lam=None):
                     for c in pt['cau']:
                         c = c if isinstance(c, dict) else {'hoi': c[0], 'dap': c[1]}
                         q = {'hoi': c.get('hoi', ''), 'dap': c['dap'] if isinstance(c['dap'], list) else [c['dap']]}
-                        for x in ('truoc', 'sau', 'giai'):
+                        for x in ('truoc', 'sau', 'giai', 'chu'):
                             if c.get(x): q[x] = c[x]
                         if c.get('anh'): q['anh'] = h(c['anh'])
                         o['cau'].append(q)
@@ -142,6 +143,16 @@ def main(bo, lam=None):
                 elif K == 'xep':
                     if pt.get('vd'): o['vd'] = {'anh': h(pt['vd'][0]), 'dap': pt['vd'][1]}
                     o['cau'] = [{'anh': h(c[0]), 'chu': c[1], 'dap': c[2], 'giai': c[3] if len(c) > 3 else ''} for c in pt['cau']]
+                elif K == 'ghep':  # ghép câu với tranh A–E
+                    o['hinh'] = {a: h(x) for a, x in pt['hinh'].items()}
+                    if pt.get('vd'): o['vd'] = {'hoi': pt['vd'][0], 'dap': pt['vd'][1]}
+                    o['cau'] = [{'hoi': c[0], 'dap': c[1]} for c in pt['cau']]
+                elif K == 'chu':  # điền chữ cái còn thiếu: [hình, "_ail", "s", nghĩa]
+                    if pt.get('vd'): o['vd'] = {'anh': h(pt['vd'][0]), 'tu': pt['vd'][1], 'dap': pt['vd'][2]}
+                    o['cau'] = []
+                    for c in pt['cau']:
+                        if c[1].count('_') != 1: raise SystemExit(f'Đề {t}: "{c[1]}" phải có đúng một dấu _')
+                        o['cau'].append({'anh': h(c[0]), 'tu': c[1], 'dap': [c[2]], 'giai': f"{c[1].replace('_', c[2])}: {c[3]}."})
                 elif K == 'dien':
                     o.update(doan=pt['doan'], vd=pt.get('vd', ''), hop=[{'t': w if isinstance(w, str) else w[0], **({'anh': h(w[1])} if not isinstance(w, str) and len(w) > 1 and w[1] else {})} for w in pt['hop']])
                     if pt.get('tieu'): o['tieu'] = pt['tieu']
@@ -157,9 +168,9 @@ def main(bo, lam=None):
                 P.append(o)
             if P: kn[k] = P
         id_ = f'{bo}-t{t}'
-        json.dump({'id': id_, 'cap': soan['cap'], 'sach': soan['sach'], 'ten': f'Test {t}', 'chu': de.get('chu', ''), 'kn': kn},
+        json.dump({'id': id_, 'cap': soan['cap'], 'sach': soan['sach'], 'ten': f"{soan.get('ten', 'Test')} {t}", 'chu': de.get('chu', ''), 'kn': kn},
                   open(os.path.join(GOC, 'de', id_ + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-        ds.append({'id': id_, 'thu': bo, 'cap': soan['cap'], 'sach': soan['sach'], 'ten': f'Test {t}', 'chu': de.get('chu', ''), 'v': soan.get('v', 1)})
+        ds.append({'id': id_, 'thu': bo, 'cap': soan['cap'], 'sach': soan['sach'], 'ten': f"{soan.get('ten', 'Test')} {t}", 'chu': de.get('chu', ''), 'v': soan.get('v', 1)})
     # xoá hình, tiếng không còn dùng
     for sub in ('h', 'am'):
         for x in os.listdir(os.path.join(ra, sub)):
@@ -169,7 +180,7 @@ def main(bo, lam=None):
     if os.path.exists(p):
         m = re.search(r'=\s*(\[.*\]);', open(p, encoding='utf-8').read(), re.S)
         cu = [d for d in json.loads(m.group(1)) if d['thu'] != bo] if m else []
-    tat = sorted(cu + ds, key=lambda d: (['starters', 'movers', 'flyers'].index(d['cap']), d['thu'], int(d['ten'].split()[-1])))
+    tat = sorted(cu + ds, key=lambda d: (['starters', 'movers', 'flyers', 'lop1', 'lop2', 'lop3', 'lop4', 'lop5'].index(d['cap']), d['thu'], int(d['ten'].split()[-1])))
     open(p, 'w', encoding='utf-8').write('/* Danh sách đề luyện thi, do cong-cu/dung-de.py tạo. */\nwindow.LT_DS = ' + json.dumps(tat, ensure_ascii=False, indent=0) + ';\n')
     print('xong', len(ds), 'đề,', len(dung), 'file')
 

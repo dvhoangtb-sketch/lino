@@ -97,9 +97,20 @@
   .opts.tranh { gap: 6px; } .opt .chu { width: 24px; height: 24px; font-size: 14px; top: 4px; left: 4px; } .diem { width: 32px; height: 32px; font-size: 15px; } .tranh-to .diem { width: 36px; height: 36px; }
   .cau.viet label { flex-basis: 100%; } .tranh-cau { width: 110px; } .cau .ten { min-width: 70px; font-size: 18px; } .o { width: 40px; height: 40px; }
 }
-@media (max-width: 760px) { #nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } #nav a { min-height: 50px; font-size: 16px; } }
+@media (max-width: 760px) { #nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } #nav a { min-height: 50px; font-size: 16px; } }
 @media (max-width: 760px) {
   .hop-tu { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; padding: 10px; }
   .tu { padding: 5px 4px; font-size: 15px; } .tu img { width: 100%; max-width: 74px; height: 50px; }
   .opts.tranh img { aspect-ratio: 1/1; } .opts.tranh .opt { padding: 4px; } .opt .chu { top: 2px; left: 2px; width: 22px; height: 22px; font-size: 13px; }
 }
+
+/* đề học kỳ: chọn 2 tranh, ghép câu với tranh, điền chữ cái, điểm thang 10 */
+.opts.tranh.hai { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; } .hoi b, .cau.viet label, .cau-dai { white-space: pre-line; }
+.ghep-tranh { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 14px; } .ghep-tranh .opt { padding: 6px; } .ghep-tranh .opt:disabled { opacity: 1; } .ghep-tranh img { display: block; width: 100%; aspect-ratio: 1/1; object-fit: contain; border-radius: 10px; }
+.ghep-tranh .cua { position: absolute; right: 6px; bottom: 6px; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 15px; display: grid; place-items: center; background: var(--red); color: #fff; font-size: 16px; } .ghep-tranh .opt:disabled .cua { background: #8A8A8A; }
+.cau .ten.cau-dai { flex: 1 1 260px; text-align: left; line-height: 1.4; font-size: 18px; padding: 8px 14px; }
+.chu-ds { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } .cau.tu-chu { flex-direction: column; justify-content: flex-start; } .cau.tu-chu .so { align-self: flex-start; } .cau.tu-chu > img { width: 150px; height: 120px; object-fit: contain; background: #fff; border-radius: 14px; } .cau.tu-chu .chua { flex-basis: auto; width: 100%; }
+.tu-o { font: 800 28px/1.2 var(--head); display: flex; align-items: center; } .o-viet.mot { width: 40px; padding: 4px 0; margin: 0 3px; text-align: center; font: 800 28px/1.2 var(--head); }
+.hoi-thoai { flex: 1 1 220px; font-size: 19px; font-weight: 700; line-height: 2; } .hoi-thoai .o-viet { padding: 4px 6px; text-align: center; }
+.diem-hk { font: 800 46px/1.1 var(--head); color: var(--red); } .ca-de { margin-top: 18px; padding: 14px 18px; border-radius: 18px; background: var(--ok-bg); font-size: 20px; }
+@media (max-width: 760px) { .ghep-tranh { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .chu-ds { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cau.tu-chu > img { width: 100%; height: 100px; } .cau.tu-chu { padding: 10px 6px; } .tu-o { font-size: 23px; } .o-viet.mot { width: 32px; font-size: 23px; } .cau .ten.cau-dai { font-size: 17px; } }

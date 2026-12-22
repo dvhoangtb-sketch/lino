@@ -89,5 +89,41 @@ window.LT_DS = [
 "ten": "Test 10",
 "chu": "Unit 10 · Break time activities",
 "v": 1
+},
+{
+"id": "hk2-t1",
+"thu": "hk2",
+"cap": "lop2",
+"sach": "Học kỳ 1",
+"ten": "Đề 1",
+"chu": "Tiếng Anh 2 · Unit 1–8",
+"v": 1
+},
+{
+"id": "hk2-t2",
+"thu": "hk2",
+"cap": "lop2",
+"sach": "Học kỳ 1",
+"ten": "Đề 2",
+"chu": "Tiếng Anh 2 · Unit 1–8",
+"v": 1
+},
+{
+"id": "hk2-t3",
+"thu": "hk2",
+"cap": "lop2",
+"sach": "Học kỳ 1",
+"ten": "Đề 3",
+"chu": "Tiếng Anh 2 · Unit 1–8",
+"v": 1
+},
+{
+"id": "hk2-t4",
+"thu": "hk2",
+"cap": "lop2",
+"sach": "Học kỳ 1",
+"ten": "Đề 4",
+"chu": "Tiếng Anh 2 · Unit 1–8",
+"v": 1
 }
 ];

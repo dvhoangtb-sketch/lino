@@ -44,3 +44,13 @@ Tăng `"v"` trong `soan/g4.json` khi sửa đề đã đăng (trình duyệt l�
 - `am` file nghe cả phần; `am_cau` "t1-p3#.mp3" khi phần 3 có file từng câu. Phần thiếu audio thì web
   đọc lời trong script bằng giọng máy.
 - `giai` lời chữa tiếng Việt cho câu sai; `loi` / `loi_tu` chọn đoạn lời nghe hiện khi chữa bài.
+
+## Đề học kỳ ở trường (lớp 2, bộ `hk2`)
+Nguồn: Drive `CAM & GLOBAL/GRADE 2/SEMESTER TEST/ĐỀ 1…4` (Word/PDF + mp3). Không dùng `cap-nhat-de.py`:
+1. Chép file vào `C:/lkv-cam/hk2/nguon` (.doc cũ thì mở Word xuất ra PDF), mp3 vào `C:/lkv-cam/hk2/am/tN-pM.mp3`.
+2. `python -X utf8 luyen-thi/cong-cu/lay-hinh-hk2.py` → hình `hinh/00N-ten.webp` (bảng tên ↔ hình ở đầu file).
+3. Soạn `soan/hk2/tNN.json` → `python -X utf8 luyen-thi/cong-cu/dung-de.py hk2`.
+- Chấm **thang 10**: mỗi phần ghi `thang` (điểm của phần), chia đều cho các câu; cấp có `hk: true` trong `CAP` (js/luyen-thi.js) thì hiện điểm thay cho khiên.
+- Dạng thêm: `ghep` ghép câu với tranh (`hinh` {A: hình…}, `vd` [câu, chữ], `cau` [[câu, chữ]]);
+  `chu` điền một chữ cái (`cau` [[hình, "_ail", "s", nghĩa]]); `viet` có `chu` = số chữ cái của từ thiếu nằm trong câu.
+- Thêm lớp khác: thêm `lop3`… vào `CAP` và `soan/hk3.json` (`"cap":"lop3"`, `"ten":"Đề"`).
