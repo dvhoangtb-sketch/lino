@@ -63,6 +63,7 @@ small { font-size: 15px; color: var(--soft); font-weight: 700; }
 .sec { margin: 44px 0 18px; } .sec h2, .page h1 { font-size: clamp(30px, 4vw, 42px); } .sec p, .page p.lead { color: var(--soft); font-size: 18px; margin-top: 4px; }
 .units { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 16px; }
 .units .tile { padding: 14px 12px 16px; } .units .tile .no { color: var(--red); font-size: 17px; } .units .tile b { font-size: 22px; }
+.units .camhd { grid-column: 1 / -1; font-size: clamp(24px, 3vw, 32px); margin: 22px 0 0; } .units .camhd small { display: block; font: 700 16px/1.4 var(--text); }
 .bar { display: block; width: 100%; height: 10px; border-radius: 6px; background: #F4E6C8; overflow: hidden; margin-top: 8px; } .bar i { display: block; height: 100%; border-radius: 6px; background: #2FA85B; transition: width .35s var(--ease); }
 .units .tile small { font-size: 14px; }
 

@@ -6,7 +6,7 @@
 
 Chạy trong thư mục tieng-anh. Cần: pip install edge-tts numpy faster-whisper, và ffmpeg, node.
 Giọng: en-GB-HollieNeural (nữ), en-GB-OliverNeural (nam) của Microsoft."""
-import asyncio, json, os, re, subprocess, sys, time
+import asyncio, json, os, random, re, subprocess, sys, time
 import numpy as np
 
 NU, NAM = "en-GB-HollieNeural", "en-GB-OliverNeural"
@@ -135,20 +135,51 @@ def chuan(s):
 
 def nghe(ds):
     from faster_whisper import WhisperModel
-    m = WhisperModel(os.environ.get("WHISPER", "small.en"), device="cpu", compute_type="int8", cpu_threads=8)
-    sai = []
-    for i, (g, ten, t) in enumerate(ds):
-        p = duong(g, ten)
-        if not os.path.exists(p):
-            sai.append([g, ten, t, "THIẾU FILE"])
-            continue
+    m = WhisperModel(os.environ.get("WHISPER", "small.en"), device="cpu", compute_type="int8", cpu_threads=int(os.environ.get("LUONG", 8)))
+    sai, rieng, nhom, dai = [], [], [[]], 0.0
+
+    def am(p):
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "1", "-ar", "16000", "pipe:1"], capture_output=True).stdout
-        seg, _ = m.transcribe(np.frombuffer(raw, dtype=np.float32), language="en", beam_size=5, condition_on_previous_text=False, without_timestamps=True)
-        r = " ".join(s.text.strip() for s in seg)
+        return np.frombuffer(raw, dtype=np.float32)
+
+    def bat(x, tia=5):
+        seg, _ = m.transcribe(x, language="en", beam_size=tia, condition_on_previous_text=False, without_timestamps=True)
+        return " ".join(s.text.strip() for s in seg)
+
+    # máy tốn công như nhau cho mọi đoạn dưới 30 giây: ghép 26 giây nghe một lượt, file nào không khớp thì nghe riêng cho kỹ.
+    # Từ ngắn nghe trước và trộn lẫn chủ đề, để máy không đoán được từ nhờ các từ đứng cạnh.
+    tu, cau = [d for d in ds if len(d[2].split()) < 4], [d for d in ds if len(d[2].split()) >= 4]
+    random.Random(7).shuffle(tu)
+    for d in tu + cau:
+        p = duong(d[0], d[1])
+        if not os.path.exists(p):
+            sai.append([*d, "THIẾU FILE"])
+        else:
+            x = am(p)
+            if dai + len(x) / 16000 + 0.7 > 26:
+                nhom.append([])
+                dai = 0.0
+            nhom[-1].append((d, x))
+            dai += len(x) / 16000 + 0.7
+    print(f"{len(tu)} từ, {len(cau)} câu ghép thành {len(nhom)} đoạn", flush=True)
+    for i, n in enumerate(nhom):
+        if not n:
+            continue
+        r = chuan(bat(np.concatenate([np.concatenate([x, np.zeros(11200, np.float32)]) for _, x in n]), 1))
+        for d, _ in n:
+            k = r.find(chuan(d[2]))
+            if k < 0:
+                rieng.append(d)
+            else:
+                r = r[k + len(chuan(d[2])):]
+        if i % 5 == 4:
+            print(f"đoạn {i + 1}/{len(nhom)}, cần nghe riêng {len(rieng)}", flush=True)
+    for i, (g, ten, t) in enumerate(rieng):
+        r = bat(am(duong(g, ten)))
         if chuan(r) != chuan(t):
             sai.append([g, ten, t, r])
-        if i % 100 == 99:
-            print(f"đã nghe {i + 1}/{len(ds)}, khác chữ {len(sai)}", flush=True)
+        if i % 50 == 49:
+            print(f"đã nghe riêng {i + 1}/{len(rieng)}, khác chữ {len(sai)}", flush=True)
     json.dump(sai, open(os.environ.get("RA", "nghe-lai.json"), "w", encoding="utf8"), ensure_ascii=False, indent=0)
     print(f"Nghe {len(ds)} file, {len(sai)} file máy nghe khác chữ:")
     for s in sai:
@@ -163,6 +194,10 @@ if __name__ == "__main__":
         if "--moi" in sys.argv:
             moc = time.time() - 60 * float(sys.argv[sys.argv.index("--moi") + 1])
             ds = [d for d in ds if os.path.exists(duong(d[0], d[1])) and os.path.getmtime(duong(d[0], d[1])) > moc]
+        # thêm --phan 1/3: chỉ nghe phần 1 trong 3 phần, để chạy nhiều phần cùng lúc (đặt RA=… khác nhau và LUONG=3)
+        if "--phan" in sys.argv:
+            i, n = map(int, sys.argv[sys.argv.index("--phan") + 1].split("/"))
+            ds = ds[i - 1::n]
         nghe(ds)
     elif "--xoa-thua" in sys.argv:
         giu = {duong(g, t) for g, t, _ in ds}

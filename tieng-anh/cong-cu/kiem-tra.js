@@ -1,7 +1,7 @@
 /* Kiểm tra nội dung 5 lớp: node cong-cu/kiem-tra.js   (chạy trong thư mục tieng-anh) */
 const fs = require('fs'), vm = require('vm');
 const ctx = { console }; ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['doc', 'lop1', 'lop2', 'lop3', 'lop3-tap2', 'lop4', 'lop5', 'mo-rong-1', 'mo-rong-2', 'lop3-cam', 'art', 'art2']) vm.runInContext(fs.readFileSync(`js/${f}.js`, 'utf8'), ctx, { filename: f });
+for (const f of ['doc', 'lop1', 'lop2', 'lop3', 'lop3-tap2', 'lop4', 'lop5', 'mo-rong-1', 'mo-rong-2', 'lop12-cam', 'lop3-cam', 'lop4-cam', 'lop5-cam', 'tranh-tai-lieu', 'art', 'art2']) vm.runInContext(fs.readFileSync(`js/${f}.js`, 'utf8'), ctx, { filename: f });
 const { LOPS, ART } = ctx, loi = [], anh = new Set(), tong = {};
 const tranh = (n, o) => { let s; try { s = ART.pic(n); } catch (e) { return loi.push(`${o}: tranh "${n}" hỏng (${e.message})`); } if (/undefined|NaN/.test(s)) loi.push(`${o}: tranh "${n}" có undefined/NaN`); for (const m of s.matchAll(/img\/i\/([\w-]+)\.webp/g)) anh.add(m[1]); };
 for (const [k, L] of Object.entries(LOPS)) {
@@ -28,4 +28,5 @@ for (const [k, L] of Object.entries(LOPS)) { tong[k].morong = 0; for (const u of
   for (const q of x.p) if (q.t.length !== 3) loi.push(`${o}: đọc hiểu cần 3 câu`); for (const q of x.s) if (!(q.n >= 1 && q.n <= q.p.length)) loi.push(`${o}: trọng âm ${q.w}`); if (!x.note.length) loi.push(`${o}: thiếu ghi nhớ`);
 } for (const id of Object.keys(ctx.MORONG[k] || {})) if (!L.units.some(u => u.id === id)) loi.push(`Mở rộng lớp ${k}: thừa ${id}`); }
 const thieu = [...anh].filter(n => !fs.existsSync(`img/i/${n}.webp`)); if (thieu.length) loi.push('Thiếu ảnh img/i: ' + thieu.join(' '));
+for (const t of ctx.TRANH.thua || []) loi.push('tranh-tai-lieu.js: không có từ này ở ' + t);
 console.table(tong); console.log(loi.length ? loi.join('\n') : 'Nội dung ổn, không thấy lỗi.'); process.exitCode = loi.length ? 1 : 0;

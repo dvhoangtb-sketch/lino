@@ -17,7 +17,7 @@ window.LOP = (n, text) => { /* gọi lần nữa cho cùng một lớp thì nố
   for (const raw of text.split('\n')) {
     const line = raw.trim(); if (!line) continue;
     const cut = (t, c = '|') => t.split(c).map(x => x.trim());
-    if (line.startsWith('# ')) { const [id, letter, vi, en, pic] = cut(line.slice(2)); s = null; units.push(u = { id, no: 'Unit ' + id.slice(5), letter, vi, en, pic, w: [], s: [] }); }
+    if (line.startsWith('# ')) { const [id, letter, vi, en, pic] = cut(line.slice(2)); s = null; units.push(u = { id, no: id.startsWith('cam-') ? 'Cam ' + id.slice(4) : 'Unit ' + id.slice(5), letter, vi, en, pic, w: [], s: [] }); }
     else if (line.startsWith('@ ')) { const [us, t, scene] = cut(line.slice(2)), n2 = us.split(','); stories.push(s = { id: 'truyen-' + (stories.length + 1), unit: 'Unit ' + n2.join(' và '), us: n2.map(x => 'unit-' + x), t, scene, l: [], q: [], ten: {} }); }
     else if (line.startsWith('- ')) u.s.push(cut(line.slice(2)));
     else if (line.startsWith('? ')) { const [q, o, a] = cut(line.slice(2)); s.q.push([q, cut(o, ';'), +a]); }
