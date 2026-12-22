@@ -101,6 +101,34 @@
       <p class="lead" style="margin-top:20px">Phần nghe: bấm nút nghe, có thể nghe lại nhiều lần. Làm xong tất cả các phần rồi bấm <b>Nộp bài</b>.</p></div>`, D.cap);
   }
 
+  /* ---------- hướng dẫn mỗi phần ----------
+     Viết theo thao tác trên web (bấm, gõ), không theo đề giấy (circle, tick, draw lines): tự chọn theo dạng bài,
+     câu "There is one example" theo đúng số ví dụ đang có. Chữ in trên đề giấy vẫn nằm ở pt.de, không hiện ra. */
+  const HINH_HD = { nghe: 'ear', nhin: 'eyes', doc: 'open_book', bam: 'backhand_index_pointing_down', go: 'pencil' };
+  function chiDan(pt, kn) {
+    const c = pt.cau[0], ng = ['nghe', c.am ? 'Bấm nút <b>Nghe</b> ở từng câu' : 'Bấm nút <b>Nghe bài</b>'], nghe = kn === 'nghe';
+    switch (pt.kieu) {
+      case 'noi': return ['Listen. Choose a name, then choose the right person.', ng, ['bam', 'Bấm vào một <b>tên</b>'], ['bam', 'Bấm vào <b>người đó</b> trong tranh']];
+      case 'to': return ['Listen. Choose a letter in the picture, then choose a colour.', ng, ['bam', 'Bấm vào <b>chữ cái</b> trên tranh'], ['bam', 'Bấm chọn <b>màu</b>']];
+      case 'ghep': return ['Read. Choose a sentence, then choose the matching picture.', ['doc', 'Đọc rồi bấm vào một <b>câu</b>'], ['bam', 'Bấm vào <b>tranh</b> hợp với câu đó']];
+      case 'xep': return ['Look at the picture. Choose the letters to make the word.', ['nhin', 'Nhìn <b>tranh</b>'], ['bam', 'Bấm lần lượt các <b>chữ cái</b> để xếp thành từ'], ['bam', 'Bấm nhầm thì bấm <b>⌫</b> để xoá']];
+      case 'dien': return ['Read. Choose a gap, then choose a word from the box.', ['doc', 'Đọc đoạn văn'], ['bam', 'Bấm vào <b>ô trống</b>'], ['bam', 'Bấm một <b>từ</b> trong khung']];
+      case 'chu': return ['Look at the picture. Type the missing letter.', ['nhin', 'Nhìn <b>tranh</b>'], ['go', 'Gõ <b>một chữ cái</b> còn thiếu vào ô trống']];
+      case 'viet': return nghe ? ['Read the question. Listen, then type a name or a number.', ['doc', 'Đọc câu hỏi'], ng, ['go', 'Gõ <b>tên</b> hoặc <b>số</b> vào ô trống']]
+        : c.chu ? ['Look and read. Type the missing word.', ['nhin', 'Nhìn tranh, đọc câu'], ['go', 'Gõ <b>từ còn thiếu</b> vào ô trống (mỗi gạch là một chữ cái)']]
+          : ['Look and read. Type one word.', ['nhin', 'Nhìn tranh, đọc câu hỏi'], ['go', 'Gõ <b>một từ</b> vào ô trống']];
+    }
+    if (c.chon.includes('✔')) return ['Look and read. Choose ✔ (right) or ✘ (wrong).', ['nhin', 'Nhìn tranh, đọc câu'], ['bam', 'Câu đúng với tranh: bấm <b>✔</b>. Câu sai: bấm <b>✘</b>']];
+    if (c.chon.includes('yes')) return ['Look and read. Choose yes or no.', ['nhin', 'Nhìn tranh, đọc câu'], ['bam', 'Câu đúng với tranh: bấm <b>yes</b>. Câu sai: bấm <b>no</b>']];
+    const tranh = /\.webp$/.test(c.chon[0]), gi = tranh ? ['picture', 'tranh đúng'] : c.chon.every(x => x.length === 1) ? ['letter', 'chữ cái đúng'] : ['answer', 'đáp án đúng'];
+    return [`${nghe ? 'Listen' : 'Read'} and choose the correct ${gi[0]}.`, nghe ? ng : ['doc', 'Đọc câu'], ['bam', `Bấm vào <b>${gi[1]}</b>`]];
+  }
+  function huongDan(pt, kn) {
+    const [en, ...buoc] = chiDan(pt, kn), n = pt.vd ? [].concat(pt.vd).length : 0;
+    return `<p class="de-bai">${en}${n ? ` <span>${n > 1 ? 'There are two examples.' : 'There is one example.'}</span>` : ''}</p>
+      ${S.nop && !S.sai ? '' : `<ol class="cach-lam" aria-label="Cách làm">${buoc.map(([h, t]) => `<li><img src="/tieng-anh/img/i/${HINH_HD[h]}.webp" alt="" width="34" height="34"><span>${t}</span></li>`).join('')}</ol>`}`;
+  }
+
   /* ---------- làm bài ---------- */
   async function lamBai(id, kn, p = 0) {
     const D = await layDe(id); if (!D || !D.kn[kn]) return trangDau();
@@ -113,7 +141,7 @@
     show(`<div class="wrap page lam"><div class="dau"><a class="btn white" href="#${D.id}">${I('back')} ${esc(D.ten)}</a><div class="buoc">${P.map((x, i) => `<a href="#${D.id}/${kn}/${i}" class="${i === p ? 'on' : ''} ${S.tl[i].every(v => v !== null && v !== '') ? 'xong' : ''}" aria-label="Phần ${x.so}">${x.so}</a>`).join('')}</div></div>
       ${S.nop ? `<div class="bao ${S.sai ? 'lai' : ''}">${S.sai ? 'Đang làm lại câu sai. Câu đúng đã khoá.' : 'Đã nộp bài. Xem đáp án và lời chữa ngay dưới mỗi câu.'}</div>` : ''}
       <section class="phan" aria-labelledby="ph"><h2 id="ph"><span class="nhan">${kn === 'nghe' ? 'Listening' : 'Reading & Writing'}</span> Part ${pt.so}</h2>
-      <p class="de-bai">${esc(pt.de)}</p>${pt.vi ? `<p class="vi">${esc(pt.vi)}</p>` : ''}
+      ${huongDan(pt, kn)}
       ${pt.am ? amThanh(f(D, pt.am), 'Nghe bài') : pt.loi ? `<div class="amthanh"><button class="nghe" data-a="docLoi">${I('play')}<span>Nghe bài (giọng máy)</span></button></div>` : ''}
       <div id="noi-dung">${VE[pt.kieu](pt, p)}</div></section>
       <div class="row mid cuoi">${p > 0 ? `<a class="btn white" href="#${D.id}/${kn}/${p - 1}">${I('back')} Phần trước</a>` : ''}${p < P.length - 1 ? `<a class="btn" href="#${D.id}/${kn}/${p + 1}">Phần tiếp ${I('next')}</a>` : ''}
@@ -141,12 +169,11 @@
     return `<div class="tranh-noi" style="--n:${pt.ten.length}"><div class="ten-tren">${pt.ten.map(n => `<span data-ten="${esc(n)}">${esc(n)}</span>`).join('')}</div>
       <div class="khung"><img src="${f(S.D, pt.anh)}" alt="Tranh phần nối" draggable="false"><svg class="day" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
       ${dt.map(k => `<button class="diem" data-a="chamDiem|${k}" style="left:${pt.diem[k][0]}%;top:${pt.diem[k][1]}%" aria-label="Người ${k}">${k}</button>`).join('')}</div></div>
-      <p class="goi">Chọn một tên ở dưới, rồi chạm vào người đó trong tranh (hoặc bấm chữ cái).</p>
       <div class="cau-ds">${pt.vd ? `<div class="cau vd"><span class="so">Ví dụ</span><b class="ten">${esc(pt.vd.ten)}</b><span class="chon">${dt.map(k => `<button class="o ${k === pt.vd.diem ? 'on' : ''}" disabled>${k}</button>`).join('')}</span></div>` : ''}
       ${pt.cau.map((c, i) => `<div class="cau ${S.chonTen === i ? 'dang' : ''}" data-i="${i}"><span class="so">${i + 1}</span><button class="ten" data-a="chonTen|${i}" ${khoa(p, i) ? 'disabled' : ''}>${esc(c.ten)}</button><span class="chon">${dt.map(k => `<button class="o ${t[i] === k ? 'on' : ''}" data-a="noiO|${i}|${k}" ${khoa(p, i) ? 'disabled' : ''}>${k}</button>`).join('')}</span>${ketCau(pt, p, i)}</div>`).join('')}</div>`;
   };
   A.chonTen = i => { S.chonTen = +i; $$('.cau-ds .cau').forEach(e => e.classList.toggle('dang', +e.dataset.i === +i)); };
-  A.chamDiem = k => { if (S.chonTen === undefined || S.chonTen === null) { const i = S.tl[S.p].findIndex((v, j) => v === null && !khoa(S.p, j)); if (i < 0) return toast(S.D.kn[S.kn][S.p].kieu === 'ghep' ? 'Chọn câu trước rồi chạm vào tranh nhé.' : 'Chọn tên trước rồi chạm vào người trong tranh nhé.'); S.chonTen = i; } A.noiO(S.chonTen, k); };
+  A.chamDiem = k => { if (S.chonTen === undefined || S.chonTen === null) { const i = S.tl[S.p].findIndex((v, j) => v === null && !khoa(S.p, j)); if (i < 0) return toast(S.D.kn[S.kn][S.p].kieu === 'ghep' ? 'Bấm vào câu trước, rồi bấm vào tranh nhé.' : 'Bấm vào tên trước, rồi bấm vào người trong tranh nhé.'); S.chonTen = i; } A.noiO(S.chonTen, k); };
   A.noiO = (i, k) => { i = +i; if (khoa(S.p, i)) return; S.tl[S.p][i] = k; const nx = S.tl[S.p].findIndex((v, j) => v === null && !khoa(S.p, j)); S.chonTen = nx < 0 ? null : nx; veLai(); };
   function veDay() {
     const pt = S.D.kn[S.kn][S.p]; if (pt.kieu !== 'noi') return; const svg = $('.day'); if (!svg) return;
@@ -159,7 +186,6 @@
     const t = S.tl[p], dt = Object.keys(pt.hinh), cua = k => pt.vd?.dap === k ? 'VD' : t.map((v, i) => v === k ? i + 1 : 0).filter(Boolean).join(', ');
     const o = (c, i) => dt.map(k => `<button class="o ${(i < 0 ? c.dap : t[i]) === k ? 'on' : ''}" ${i < 0 ? 'disabled' : `data-a="noiO|${i}|${k}" ${khoa(p, i) ? 'disabled' : ''}`} aria-label="Tranh ${k}">${k}</button>`).join('');
     return `<div class="ghep-tranh">${dt.map(k => `<button class="opt" data-a="chamDiem|${k}" ${pt.vd?.dap === k ? 'disabled' : ''}><img src="${f(S.D, pt.hinh[k])}" alt="Tranh ${k}"><span class="chu">${k}</span>${cua(k) ? `<span class="cua">${cua(k)}</span>` : ''}</button>`).join('')}</div>
-      <p class="goi">Chọn một câu ở dưới, rồi chạm vào tranh đúng (hoặc bấm chữ cái).</p>
       <div class="cau-ds">${pt.vd ? `<div class="cau vd"><span class="so">Ví dụ</span><b class="ten cau-dai">${esc(pt.vd.hoi)}</b><span class="chon">${o(pt.vd, -1)}</span></div>` : ''}
       ${pt.cau.map((c, i) => `<div class="cau ${S.chonTen === i ? 'dang' : ''}" data-i="${i}"><span class="so">${i + 1}</span><button class="ten cau-dai" data-a="chonTen|${i}" ${khoa(p, i) ? 'disabled' : ''}>${esc(c.hoi)}</button><span class="chon">${o(c, i)}</span>${ketCau(pt, p, i)}</div>`).join('')}</div>`;
   };
@@ -195,14 +221,14 @@
     const t = S.tl[p]; let n = 0;
     const doan = esc(pt.doan).replace(/\[(\d|vd)\]/g, (m, k) => { if (k === 'vd') return `<span class="cho vd">${esc(pt.vd)}</span>`; const i = +k - 1; return `<span class="cho"><span class="so">${k}</span><input class="o-viet" data-i="${i}" aria-label="Chỗ trống ${k}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(t[i] ?? '')}" ${khoa(p, i) ? 'disabled' : ''}></span>`; });
     return `${pt.tieu ? `<h3 class="tieu">${esc(pt.tieu)}</h3>` : ''}<div class="hop-tu">${pt.hop.map(w => `<button class="tu ${w.dung ? 'dung' : ''}" data-a="dienTu|${esc(w.t)}">${w.anh ? `<img src="${f(S.D, w.anh)}" alt="">` : ''}<span>${esc(w.t)}</span></button>`).join('')}</div>
-      <p class="goi">Bấm vào ô trống, rồi bấm một từ trong khung (hoặc gõ từ).</p><div class="doan">${doan}</div><div class="cau-ds">${S.nop ? pt.cau.map((c, i) => khoa(p, i) ? `<div class="cau"><span class="so">${i + 1}</span>${chua(pt, p, i)}</div>` : '').join('') : ''}</div>`;
+      <div class="doan">${doan}</div><div class="cau-ds">${S.nop ? pt.cau.map((c, i) => khoa(p, i) ? `<div class="cau"><span class="so">${i + 1}</span>${chua(pt, p, i)}</div>` : '').join('') : ''}</div>`;
   };
   A.dienTu = w => { let o = document.activeElement?.classList?.contains('o-viet') ? document.activeElement : S.oCuoi; if (!o || o.disabled) o = $$('.doan .o-viet').find(x => !x.value && !x.disabled); if (!o) return; o.value = w; S.tl[S.p][+o.dataset.i] = w; const nx = $$('.doan .o-viet').find(x => !x.value && !x.disabled); (nx || o).focus(); };
   /* nghe và tô màu */
   VE.to = (pt, p) => {
     const t = S.tl[p], dt = Object.keys(pt.diem), mauCua = k => { if (pt.vd?.diem === k) return pt.vd.mau; const i = pt.cau.findIndex(c => c.diem === k); return i >= 0 ? t[i] : t[`x${k}`]; };
     return `<div class="tranh-to"><div class="khung"><img src="${f(S.D, pt.anh)}" alt="Tranh để tô màu" draggable="false">${dt.map(k => { const m = S.toMau?.[k] ?? mauCua(k); return `<button class="diem ${S.diemTo === k ? 'dang' : ''}" data-a="chonDiem|${k}" style="left:${pt.diem[k][0]}%;top:${pt.diem[k][1]}%;${m ? `--m:${MAU[m]?.[1]}` : ''}" ${pt.vd?.diem === k ? 'disabled' : ''} aria-label="Đồ vật ${k}${m ? ', màu ' + MAU[m]?.[0] : ''}">${k}</button>`; }).join('')}</div>
-      <div class="bang-mau ${S.diemTo ? '' : 'mo'}" role="group" aria-label="Bảng màu"><span>${S.diemTo ? `Tô đồ vật <b>${S.diemTo}</b> màu:` : 'Chạm vào chữ cái trên tranh trước, rồi chọn màu.'}</span>${pt.mau.map(m => `<button class="mau" data-a="toMau|${m}" style="--m:${MAU[m][1]}" ${S.diemTo ? '' : 'disabled'}><i></i>${MAU[m][0]}</button>`).join('')}</div></div>
+      <div class="bang-mau ${S.diemTo ? '' : 'mo'}" role="group" aria-label="Bảng màu"><span>${S.diemTo ? `Tô đồ vật <b>${S.diemTo}</b> màu:` : 'Bấm vào chữ cái trên tranh trước, rồi chọn màu.'}</span>${pt.mau.map(m => `<button class="mau" data-a="toMau|${m}" style="--m:${MAU[m][1]}" ${S.diemTo ? '' : 'disabled'}><i></i>${MAU[m][0]}</button>`).join('')}</div></div>
       ${pt.vd ? `<p class="goi">Ví dụ: đồ vật ${pt.vd.diem} tô màu ${MAU[pt.vd.mau][0]}.</p>` : ''}
       <div class="cau-ds">${pt.cau.map((c, i) => `<div class="cau to"><span class="so">${i + 1}</span><span>Câu ${i + 1}: ${S.tlTo?.[i] ? '' : ''}${esc(c.hoi || '')}</span>${ketCau(pt, p, i)}</div>`).join('')}</div>`;
   };

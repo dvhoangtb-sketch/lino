@@ -54,3 +54,6 @@ Nguồn: Drive `CAM & GLOBAL/GRADE 2/SEMESTER TEST/ĐỀ 1…4` (Word/PDF + mp3)
 - Dạng thêm: `ghep` ghép câu với tranh (`hinh` {A: hình…}, `vd` [câu, chữ], `cau` [[câu, chữ]]);
   `chu` điền một chữ cái (`cau` [[hình, "_ail", "s", nghĩa]]); `viet` có `chu` = số chữ cái của từ thiếu nằm trong câu.
 - Thêm lớp khác: thêm `lop3`… vào `CAP` và `soan/hk3.json` (`"cap":"lop3"`, `"ten":"Đề"`).
+
+## Câu hướng dẫn mỗi phần
+Trang tự viết theo dạng bài và số ví dụ (`chiDan` trong `js/luyen-thi.js`), theo thao tác trên web: bấm, gõ. `de`, `vi` trong file soạn chỉ ghi lại chữ trên đề giấy, không hiện ra. Thêm dạng bài mới thì thêm một `case` vào `chiDan`.
