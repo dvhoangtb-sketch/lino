@@ -11,7 +11,7 @@ window.ART = (() => {
     <radialGradient id="g-face" cx=".4" cy=".3" r=".9"><stop stop-color="#fff"/><stop offset="1" stop-color="#FFE9D6"/></radialGradient></defs></svg>`;
 
   const at = (x, y, s, body, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">${body}</g>`;
-  const im = (n, x, y, w, flip) => flip ? `<image href="img/i/${n}.webp" width="${w}" height="${w}" transform="translate(${x + w} ${y}) scale(-1 1)"/>` : `<image href="img/i/${n}.webp" x="${x}" y="${y}" width="${w}" height="${w}"/>`;
+  const im = (n, x, y, w, flip) => flip ? `<image href="img/i/${n}.webp?v=8" width="${w}" height="${w}" transform="translate(${x + w} ${y}) scale(-1 1)"/>` : `<image href="img/i/${n}.webp?v=8" x="${x}" y="${y}" width="${w}" height="${w}"/>`;
   const shade = (x, y, rx, o = .13) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * .2}" fill="#5A2A12" opacity="${o}"/>`;
   const note = (x, y, s, c) => at(x, y, s, `<path d="M0 0V-22L16 -26V-4" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="-5" cy="1" rx="6.5" ry="5" fill="${c}"/><ellipse cx="11" cy="-3" rx="6.5" ry="5" fill="${c}"/>`);
 
@@ -148,7 +148,7 @@ window.ART = (() => {
     return `<ellipse cx="60" cy="100" rx="52" ry="14" fill="#6E3F20"/><path d="M26 100V56Q26 18 60 18Q94 18 94 56V100Q78 108 60 108Q42 108 26 100Z" fill="${g('brn')}"/><ellipse cx="60" cy="72" rx="23" ry="17" fill="#EBC49A"/><ellipse cx="60" cy="61" rx="9" ry="6.500" fill="${g('pnk')}"/><circle cx="44" cy="46" r="5.500" fill="#2B1216"/><circle cx="76" cy="46" r="5.500" fill="#2B1216"/><circle cx="46" cy="44" r="1.900" fill="#fff"/><circle cx="78" cy="44" r="1.900" fill="#fff"/><path d="M60 68V74M50 76Q60 82 70 76" fill="none" stroke="#6E3F20" stroke-width="3" stroke-linecap="round"/><rect x="55" y="78" width="10" height="9" rx="2.500" fill="#fff"/><ellipse cx="28" cy="96" rx="11" ry="8" fill="#EBC49A"/><ellipse cx="92" cy="96" rx="11" ry="8" fill="#EBC49A"/>`;
   }
   const svg = (b, c = '') => `<svg viewBox="0 0 120 120" class="${c}" aria-hidden="true">${b}</svg>`;
-  const pic = n => P[n] ? svg(P[n]()) : `<img src="img/i/${n}.webp" alt="" width="224" height="224" decoding="async">`;
+  const pic = n => P[n] ? svg(P[n]()) : `<img src="img/i/${n}.webp?v=8" alt="" width="224" height="224" decoding="async">`;
 
   /* ---------- cảnh truyện ---------- */
   const cloud = (x, y, s, o = 1) => at(x, y, s, `<path d="M-40 0Q-52 0 -52 -12Q-50 -24 -36 -22Q-30 -40 -10 -36Q4 -50 20 -36Q40 -38 42 -20Q54 -18 52 -8Q50 0 40 0Z" fill="#fff" opacity="${o}"/>`);
