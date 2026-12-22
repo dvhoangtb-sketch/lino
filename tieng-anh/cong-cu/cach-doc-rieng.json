@@ -256,5 +256,34 @@
   "-25%",
   "+0Hz",
   "nam"
+ ],
+ "co/grass": [
+  "grass.",
+  "-20%",
+  "+0Hz"
+ ],
+ "co/scissors": [
+  "scissors",
+  "-18%",
+  "+0Hz",
+  "cau"
+ ],
+ "co/ride": [
+  "ride",
+  "-12%",
+  "+0Hz",
+  "cau",
+  "nam"
+ ],
+ "co/kick-the-ball-bill": [
+  "Kick the ball, Bill!",
+  "-20%",
+  "+0Hz",
+  "nam"
+ ],
+ "nam/hes-kicking-a-ball": [
+  "He's kicking a ball.",
+  "-22%",
+  "+22Hz"
  ]
 }

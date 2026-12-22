@@ -1,7 +1,7 @@
 /* Kiểm tra nội dung 5 lớp: node cong-cu/kiem-tra.js   (chạy trong thư mục tieng-anh) */
 const fs = require('fs'), vm = require('vm');
 const ctx = { console }; ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['doc', 'lop1', 'lop2', 'lop3', 'lop3-tap2', 'lop4', 'lop5', 'mo-rong-1', 'mo-rong-2', 'art', 'art2']) vm.runInContext(fs.readFileSync(`js/${f}.js`, 'utf8'), ctx, { filename: f });
+for (const f of ['doc', 'lop1', 'lop2', 'lop3', 'lop3-tap2', 'lop4', 'lop5', 'mo-rong-1', 'mo-rong-2', 'lop3-cam', 'art', 'art2']) vm.runInContext(fs.readFileSync(`js/${f}.js`, 'utf8'), ctx, { filename: f });
 const { LOPS, ART } = ctx, loi = [], anh = new Set(), tong = {};
 const tranh = (n, o) => { let s; try { s = ART.pic(n); } catch (e) { return loi.push(`${o}: tranh "${n}" hỏng (${e.message})`); } if (/undefined|NaN/.test(s)) loi.push(`${o}: tranh "${n}" có undefined/NaN`); for (const m of s.matchAll(/img\/i\/([\w-]+)\.webp/g)) anh.add(m[1]); };
 for (const [k, L] of Object.entries(LOPS)) {
