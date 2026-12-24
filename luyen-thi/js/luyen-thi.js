@@ -277,21 +277,29 @@
   A.nop = () => {
     const P = S.D.kn[S.kn]; const thieu = P.reduce((s, pt, p) => s + pt.cau.filter((c, i) => !khoa(p, i) && (S.tl[p][i] === null || S.tl[p][i] === '')).length, 0);
     if (thieu && !confirm(`Còn ${thieu} câu chưa làm. Con vẫn nộp bài chứ?`)) return;
-    S.nop = true; S.sai = null;
+    const lamLai = !!S.sai; S.nop = true; S.sai = null;
     let dung = 0, tong = 0; P.forEach((pt, p) => pt.cau.forEach((c, i) => { tong++; if (dungCau(pt, i, S.tl[p][i])) dung++; }));
     const kq = ketQua(S.id) || {}; kq[S.kn] = { dung, tong, khien: soKhien(dung, tong), ngay: Date.now(), ...(laHK(S.D) ? tinhDiem() : {}) }; LS.set('kq-' + S.id, kq);
+    /* thành tích để ghi danh: chỉ tính lần nộp cả bài, không tính lần sửa lại câu sai (đã thấy đáp án) */
+    if (!lamLai) { const lan = LS.get('lan-' + S.id + S.kn, 0) + 1; LS.set('lan-' + S.id + S.kn, lan); S.tich = { ...kq[S.kn], kn: S.kn, lan, luc: Date.now(), de: `${S.D.ten} ${CAP[S.D.cap].ngan}`, buoc: 'ten' }; }
     location.hash = `#${S.id}/${S.kn}/ket-qua`;
   };
   /* đề học kỳ: điểm mỗi phần chia đều cho các câu của phần đó */
   const tinhDiem = () => { const P = S.D.kn[S.kn]; return { thang: P.reduce((s, pt) => s + pt.thang, 0), diem: P.reduce((s, pt, p) => s + pt.thang * pt.cau.filter((c, i) => dungCau(pt, i, S.tl[p][i])).length / pt.cau.length, 0) }; };
   function trangKQ(id, kn) {
     if (!S || S.id !== id || S.kn !== kn || !S.nop) return lamBai(id, kn, 0);
+    const T = S.tich, G = window.LTGhiDanh;
+    if (T && G && T.buoc === 'ten') { show(G.nhapTen(T), S.D.cap); G.ganForm(T, () => { T.buoc = 'mung'; trangKQ(id, kn); }); return; }
+    if (T && G && T.buoc === 'mung') { show(G.chucMung(T, khienHtml(T.khien), '<button class="btn white" data-a="gdBo">Xem bảng điểm và chữa bài</button>'), S.D.cap); G.mung(T); return; }
     const P = S.D.kn[kn]; let dung = 0, tong = 0; const theoPhan = P.map((pt, p) => { const d = pt.cau.filter((c, i) => dungCau(pt, i, S.tl[p][i])).length; dung += d; tong += pt.cau.length; return [pt.so, d, pt.cau.length]; });
     const kh = soKhien(dung, tong), loi = ['Cố lên con nhé!', 'Con cần luyện thêm một chút.', 'Khá lắm!', 'Giỏi quá!', 'Xuất sắc!'][kh - 1], hk = laHK(S.D) && tinhDiem(), kq = ketQua(id) || {}, ca = hk && kq.nghe && kq.doc ? `${so(kq.nghe.diem + kq.doc.diem)}/${so(kq.nghe.thang + kq.doc.thang)}` : '';
     show(`<div class="wrap page slim ketqua"><div class="banner"><div><p class="tag">${esc(S.D.ten)} · ${KN[kn]}</p><h1>${loi}</h1><p class="diemso">Đúng ${dung} / ${tong} câu</p>${hk ? `<p class="diem-hk">${diemHK(hk)}</p><p class="ghi">${!S.D.kn.doc ? 'Đề này chỉ có phần Nghe được tính điểm.' : ca ? `Điểm cả đề (Nghe + Đọc viết): <b>${ca}</b>` : `Làm thêm phần ${kn === 'nghe' ? 'Đọc và viết' : 'Nghe'} để có điểm cả đề trên thang 10.`}</p>` : `${khienHtml(kh)}<p class="ghi">Số khiên là ước tính theo tỉ lệ câu đúng, để con tự luyện.</p>`}</div></div>
       <div class="bang-phan">${theoPhan.map(([so, d, t], p) => `<a href="#${id}/${kn}/${p}" class="${d === t ? 'het' : ''}"><b>Part ${so}</b><span>${d}/${t}</span></a>`).join('')}</div>
-      <div class="row mid" style="margin-top:22px">${dung < tong ? `<button class="btn big" data-a="lamSai">Làm lại câu sai</button>` : ''}<a class="btn white" href="#${id}/${kn}/${P.findIndex((pt, p) => pt.cau.some((c, i) => !dungCau(pt, i, S.tl[p][i]))) >= 0 ? P.findIndex((pt, p) => pt.cau.some((c, i) => !dungCau(pt, i, S.tl[p][i]))) : 0}">Xem chữa bài</a><button class="btn white" data-a="lamMoi">Làm lại từ đầu</button>${kn === 'nghe' && S.D.kn.doc ? `<a class="btn sun" href="#${id}/doc">Sang phần Đọc viết ${I('next')}</a>` : S.D.kn.noi ? `<a class="btn sun" href="#${id}/noi">Sang phần Nói ${I('next')}</a>` : ''}</div></div>`, S.D.cap);
+      <div class="row mid" style="margin-top:22px">${T && G?.dat(T) ? `<button class="btn big" data-a="gdXem">${T.ten ? 'Ảnh thành tích và nhận thưởng' : 'Ghi danh nhận thưởng'}</button>` : ''}${dung < tong ? `<button class="btn big" data-a="lamSai">Làm lại câu sai</button>` : ''}<a class="btn white" href="#${id}/${kn}/${P.findIndex((pt, p) => pt.cau.some((c, i) => !dungCau(pt, i, S.tl[p][i]))) >= 0 ? P.findIndex((pt, p) => pt.cau.some((c, i) => !dungCau(pt, i, S.tl[p][i]))) : 0}">Xem chữa bài</a><button class="btn white" data-a="lamMoi">Làm lại từ đầu</button>${kn === 'nghe' && S.D.kn.doc ? `<a class="btn sun" href="#${id}/doc">Sang phần Đọc viết ${I('next')}</a>` : S.D.kn.noi ? `<a class="btn sun" href="#${id}/noi">Sang phần Nói ${I('next')}</a>` : ''}</div></div>`, S.D.cap);
   }
+  A.gdBo = () => { S.tich.buoc = 'xong'; trangKQ(S.id, S.kn); };
+  A.gdXem = () => { S.tich.buoc = S.tich.ten ? 'mung' : 'ten'; trangKQ(S.id, S.kn); };
+  A.gdMoi = () => LTGhiDanh.moi(S.tich);
   A.lamSai = () => { const P = S.D.kn[S.kn]; S.sai = P.map((pt, p) => pt.cau.map((c, i) => i).filter(i => !dungCau(pt, i, S.tl[p][i]))); S.sai.forEach((L, p) => L.forEach(i => { S.tl[p][i] = null; })); const p = S.sai.findIndex(L => L.length); location.hash = `#${S.id}/${S.kn}/${Math.max(0, p)}`; if (+location.hash.split('/')[2] === p) veBai(); };
   A.lamMoi = () => { const { id, kn } = S; S = null; location.hash = `#${id}/${kn}/0`; lamBai(id, kn, 0); };
 

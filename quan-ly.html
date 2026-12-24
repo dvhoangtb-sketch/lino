@@ -56,7 +56,7 @@
   .nx-d__sao button { font-size: 1.2rem; }
   .nx-d .nut { display: grid; gap: 6px; }
   @media (max-width: 700px) { .nx-form .tk { grid-template-columns: 1fr; } .nx-d { grid-template-columns: 64px minmax(0, 1fr); } .nx-d__hinh { width: 64px; height: 64px; } .nx-d .nut { grid-column: 1 / -1; display: flex; flex-wrap: wrap; } .nx-d .o2 .hai { grid-template-columns: 1fr; } }
-  .tab { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 18px; background: #fff; margin-bottom: 16px;
+  .tab { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 18px; background: #fff; margin-bottom: 16px;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc-ink) 7%, transparent); }
   .tab button { min-height: 50px; border: 0; border-radius: 13px; background: none; cursor: pointer; font: 700 1rem/1.2 var(--sc-font-text); color: var(--sc-ink-soft); }
   .tab button[aria-selected="true"] { background: var(--red); color: #fff; }
@@ -246,6 +246,7 @@
     <button type="button" role="tab" data-tab="don" aria-selected="false">💰 Đơn mua<i id="so-cho" hidden></i></button>
     <button type="button" role="tab" data-tab="phu-huynh" aria-selected="false">👨‍👩‍👧 Phụ huynh<i id="so-ph" hidden></i></button>
     <button type="button" role="tab" data-tab="phan-hoi" aria-selected="false">💬 Phản hồi</button>
+    <button type="button" role="tab" data-tab="ghi-danh" aria-selected="false">🏆 Ghi danh thi</button>
   </div>
 
   <section class="o" id="o-kho" hidden>
@@ -391,6 +392,24 @@
     <div class="hang"><button class="btn" type="button" id="ph-luu">Lưu danh sách</button><button class="btn btn--line" type="button" id="ph-tai-lai">↻ Tải lại</button></div>
   </section>
 
+  <section class="o" id="o-gd" hidden>
+    <h2>Học sinh ghi danh nhận thưởng</h2>
+    <div class="huong"><b>Cách dùng:</b><ol>
+      <li>Học sinh nộp bài ở trang <a href="/luyen-thi/" target="_blank" rel="noopener">Luyện thi</a>, nhập tên và lớp thì hiện ở đây. Từ 80% trở lên (8/10 điểm) là điểm cao, được mời đăng Facebook.</li>
+      <li><b>Báo đã đăng</b> là gia đình tự bấm, web không tự kiểm tra được Facebook. Anh mở bài đăng, so <b>mã ghi danh</b> in trên ảnh thành tích rồi mới trao thưởng.</li>
+      <li>Trao xong bấm <b>✓ Đã trao thưởng</b>. Mỗi dòng tự xoá sau 1 năm.</li>
+    </ol></div>
+    <div class="don-loc" id="gd-loc">
+      <button type="button" data-gd-loc="dang" aria-pressed="true">Báo đã đăng</button>
+      <button type="button" data-gd-loc="cao" aria-pressed="false">Điểm cao, chưa đăng</button>
+      <button type="button" data-gd-loc="trao" aria-pressed="false">Đã trao thưởng</button>
+      <button type="button" data-gd-loc="tat" aria-pressed="false">Tất cả</button>
+      <button type="button" id="gd-tai-lai" class="btn btn--line btn--nho">↻ Tải lại</button>
+      <button type="button" id="gd-csv" class="btn btn--line btn--nho">Tải danh sách (Excel)</button>
+    </div>
+    <div id="gd-ds"><p class="rong">Đang tải…</p></div>
+  </section>
+
   <section class="o" id="o-ds">
     <h2 id="ds-tieu-de">Đã đăng</h2>
     <p>Sửa tên hoặc ghi chú xong bấm ra ngoài là tự lưu. Mục trên cùng hiện đầu tiên cho phụ huynh.</p>
@@ -404,7 +423,7 @@
   var L = window.LinoTep;
   var mk = '';
   try { mk = sessionStorage.getItem('gd-mk') || ''; } catch (e) {}
-  var tab = /chung-nhan/.test(location.hash) ? 'chung-nhan' : /don/.test(location.hash) ? 'don' : /phu-huynh/.test(location.hash) ? 'phu-huynh' : /phan-hoi/.test(location.hash) ? 'phan-hoi' : 'bai-tap';
+  var tab = /chung-nhan/.test(location.hash) ? 'chung-nhan' : /don/.test(location.hash) ? 'don' : /phu-huynh/.test(location.hash) ? 'phu-huynh' : /phan-hoi/.test(location.hash) ? 'phan-hoi' : /ghi-danh/.test(location.hash) ? 'ghi-danh' : 'bai-tap';
   var lop = 1, D = { 'bai-tap': null, 'chung-nhan': null }, cho = [];
   try { lop = +localStorage.getItem('lino-ql-lop') || 1; } catch (e) {}
   var $ = function (s) { return document.querySelector(s); };
@@ -463,9 +482,10 @@
   /* ---------------------------------------------------------- tabs & classes */
   function veTab() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab); });
-    var laDon = tab === 'don', laPH = tab === 'phu-huynh', laNX = tab === 'phan-hoi';
+    var laDon = tab === 'don', laPH = tab === 'phu-huynh', laNX = tab === 'phan-hoi', laGD = tab === 'ghi-danh';
     $('#o-lop').hidden = tab !== 'bai-tap';
-    $('#o-tai').hidden = $('#o-ds').hidden = laDon || laPH || laNX;
+    $('#o-tai').hidden = $('#o-ds').hidden = laDon || laPH || laNX || laGD;
+    $('#o-gd').hidden = !laGD;
     $('#o-nx').hidden = !laNX;
     $('#o-ph').hidden = !laPH;
     $('#o-video').hidden = tab !== 'bai-tap';
@@ -477,6 +497,7 @@
     if (laDon) { layDon(); return; }
     if (laPH) { layPH(); return; }
     if (laNX) { layNhanXet(); return; }
+    if (laGD) { layGhiDanh(); return; }
     nhoNen();
     var ten = D['bai-tap'] ? D['bai-tap'].ten[lop - 1] : 'Lớp ' + lop;
     $('#tai-tieu-de').textContent = tab === 'bai-tap' ? 'Giao bài tập cho ' + ten : 'Tải chứng nhận lên';
@@ -1038,6 +1059,57 @@
     api('/api/don-ql', { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ viec: 'tai-khoan', stk: $('#tk-stk').value, nh: $('#tk-nh').value, ten: $('#tk-ten').value, bin: $('#tk-bin').value }) })
       .then(function () { bao('Đã lưu tài khoản nhận tiền.'); }).catch(function (er) { bao(er.message); });
+  });
+
+  /* ---------------------------------------------------------- practice-test reward list */
+  var GD = [], gdLoc = 'dang', gdLocTen = { dang: 'Báo đã đăng', cao: 'Điểm cao, chưa đăng', trao: 'Đã trao thưởng', tat: 'Tất cả' };
+  function gdO(d) { return d.trao ? 'trao' : d.dang ? 'dang' : d.dat ? 'cao' : ''; }
+  function gdDiem(d) { return (d.thang ? String(d.diem).replace('.', ',') + '/' + String(d.thang).replace('.', ',') + ' điểm · ' : '') + 'đúng ' + d.dung + '/' + d.tong + ' câu'; }
+  function gdLay() { return GD.filter(function (d) { return gdLoc === 'tat' || gdO(d) === gdLoc; }); }
+  function layGhiDanh() {
+    return api('/api/ghi-danh').then(function (j) { GD = j.ds || []; veGhiDanh(); })
+      .catch(function (er) { $('#gd-ds').innerHTML = '<p class="rong">' + L.esc(er.message) + '</p>'; });
+  }
+  function veGhiDanh() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-gd-loc]'), function (b) {
+      var k = b.getAttribute('data-gd-loc'); b.setAttribute('aria-pressed', k === gdLoc);
+      b.textContent = gdLocTen[k] + ' (' + (k === 'tat' ? GD.length : GD.filter(function (d) { return gdO(d) === k; }).length) + ')';
+    });
+    var ds = gdLay();
+    $('#gd-ds').innerHTML = ds.length ? ds.map(function (d) {
+      return '<div class="don" data-gd="' + d.ma + '"><div><b>' + L.esc(d.ten) + '</b> · ' + L.esc(d.lop) + '</div><div class="don__ma">' + d.ma + '</div>' +
+        '<div class="don__ct"><span>📝 ' + L.esc(d.de) + ', phần ' + (d.kn === 'doc' ? 'Đọc và viết' : 'Nghe') + ' · <b>' + gdDiem(d) + '</b>' + (d.lan > 1 ? ' · làm lần ' + d.lan : ' · làm lần đầu') + '</span>' +
+        '<span>🕘 Làm lúc ' + luc(d.luc) + (d.dang ? ' · <span class="don__bao">Báo đã đăng lúc ' + luc(d.dang) + '</span>' : ' · chưa báo đã đăng') + (d.trao ? ' · đã trao ' + luc(d.trao) : '') + '</span></div>' +
+        '<div class="don__nut">' + (d.trao ? '<button class="btn btn--line btn--nho" type="button" data-gd-viec="bo-trao">Bỏ dấu đã trao</button>' : '<button class="btn btn--ok btn--nho" type="button" data-gd-viec="trao">✓ Đã trao thưởng</button>') +
+        '<button class="btn btn--xoa btn--nho" type="button" data-gd-viec="xoa">Xoá</button></div></div>';
+    }).join('') : '<p class="rong">Chưa có học sinh nào ở mục "' + gdLocTen[gdLoc] + '".</p>';
+  }
+  $('#gd-loc').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-gd-loc]'); if (b) { gdLoc = b.getAttribute('data-gd-loc'); veGhiDanh(); }
+  });
+  $('#gd-tai-lai').addEventListener('click', layGhiDanh);
+  $('#gd-csv').addEventListener('click', function () {
+    var ds = gdLay(); if (!ds.length) { bao('Mục này chưa có học sinh nào.'); return; }
+    /* a leading = + - @ would run as a formula in Excel */
+    var o = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var gio = function (t) { return t ? new Date(t).toLocaleString('vi-VN') : ''; };
+    var dong = [['Mã ghi danh', 'Họ và tên', 'Lớp', 'Đề', 'Phần', 'Kết quả', 'Lần làm', 'Làm lúc', 'Báo đã đăng', 'Đã trao thưởng']].concat(ds.map(function (d) {
+      return [d.ma, d.ten, d.lop, d.de, d.kn === 'doc' ? 'Đọc và viết' : 'Nghe', gdDiem(d), d.lan, gio(d.luc), gio(d.dang), gio(d.trao)];
+    }));
+    var a = document.createElement('a'), u = URL.createObjectURL(new Blob(['\ufeff' + dong.map(function (r) { return r.map(o).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.href = u; a.download = 'ghi-danh-thi-lino.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+  });
+  $('#gd-ds').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-gd-viec]'); if (!b) return;
+    var ma = b.closest('[data-gd]').getAttribute('data-gd'), viec = b.getAttribute('data-gd-viec'), d = GD.filter(function (x) { return x.ma === ma; })[0];
+    (viec === 'xoa' ? hoi('Xoá hẳn dòng ghi danh của ' + d.ten + ' (mã ' + ma + ')?', 'Xoá') : Promise.resolve(true)).then(function (co) {
+      if (!co) return;
+      api('/api/ghi-danh', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ viec: viec, ma: ma }) }).then(function () {
+        /* change the row here: the store's list can lag up to a minute */
+        if (viec === 'xoa') GD = GD.filter(function (x) { return x.ma !== ma; }); else if (viec === 'trao') d.trao = Date.now(); else delete d.trao;
+        veGhiDanh(); bao(viec === 'xoa' ? 'Đã xoá.' : 'Đã cập nhật.');
+      }).catch(function (er) { bao(er.message); });
+    });
   });
 
   /* ---------------------------------------------------------- sell a channel video */
