@@ -3,8 +3,9 @@
    hiding apply to the page being edited, separately for computer and phone.
    Nothing reaches visitors until "Lưu lên web"; the Cloudflare function then
    writes the saved design into every page. */
-import { MAU, BO_MAU, FONTS, FONT_GOC, TRANG, PHAN_CACH, lamSach, taoCss, linkFont, trangCua } from './tao-css.js?v=202612031200';
-import { veMauWeb, apMauWeb, veAnh, moSuaAnh, anhTrenTrang } from './sua-anh.js?v=202612031200';
+import { MAU, BO_MAU, FONTS, FONT_GOC, TRANG, PHAN_CACH, lamSach, taoCss, linkFont, trangCua, urlAnh } from './tao-css.js?v=202612241200';
+import { veMauWeb, apMauWeb, veAnh, moSuaAnh, anhTrenTrang } from './sua-anh.js?v=202612241200';
+import { ANH_DAU, canVeLai, veChiaSe } from './anh-chia-se.js?v=202612241200';
 
 const KEY = trangCua(location.pathname) || '/';
 const XHTML = 'http://www.w3.org/1999/xhtml';
@@ -755,9 +756,24 @@ async function lichSu() {
 }
 
 /* --------------------------------------------------------------- save -- */
+/* new photo at the top of the home page: redraw the picture shown when the link is sent.
+   If this fails the design is still saved and the photo itself is used instead. */
+async function lamAnhChiaSe() {
+  if (!canVeLai(D)) return;
+  try {
+    const a = D.anh[ANH_DAU], blob = await veChiaSe(urlAnh(a));
+    const ten = 'anh-gui-link-' + Date.now().toString(36), fd = new FormData();
+    fd.append('k', 'anh-web'); fd.append('ten', ten); fd.append('file', blob, ten + '.jpg');
+    fd.append('w', 1200); fd.append('h', 630);
+    const r = await fetch('/api/tai-len', { method: 'POST', headers: { 'X-Mat-Khau': encodeURIComponent(mk) }, body: fd });
+    const j = await r.json();
+    if (r.ok) D.chiaSe = { id: j.muc.id, tep: j.muc.tep, goc: a.id };
+  } catch (er) {}
+}
 async function luu() {
   const nut = $('[data-lenh="luu"]', bang);
   nut.disabled = true; nut.textContent = 'Đang lưu…';
+  await lamAnhChiaSe();
   try {
     const r = await fetch('/api/giao-dien', {
       method: 'POST',

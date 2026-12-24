@@ -1,6 +1,7 @@
 import { lamSach, taoCss, linkFont, trangCua, khoaAnh, urlAnh } from '../chinh-sua/tao-css.js';
 import { quyenPH, soMoThu } from '../chinh-sua/tep-chung.js';
 import { docMangJS } from '../chinh-sua/doc-js.js';
+import { anhChiaSe } from '../chinh-sua/anh-chia-se.js';
 
 /* Lino: writes the owner's saved design (colours, fonts, brightness, moved or
    hidden elements) into each HTML page before it leaves Cloudflare, so a
@@ -74,6 +75,13 @@ export async function onRequest(ctx) {
       };
       out = out.on('img[src]', doiAnh('src')).on('source[srcset]', doiAnh('srcset')).on('video[poster]', doiAnh('poster'))
         .on('link[rel="preload"][as="image"]', doiAnh('href'));
+    }
+    /* the picture Zalo and Facebook show for a sent link follows the photo at the top of the site */
+    var cs = anhChiaSe(d);
+    if (cs) {
+      var ghiThe = function (v) { return { element: function (e) { if (v) e.setAttribute('content', String(v)); else e.remove(); } }; };
+      out = out.on('meta[property="og:image"]', ghiThe(new URL(cs.url, 'https://linoedugroup.com').href))
+        .on('meta[property="og:image:width"]', ghiThe(cs.w)).on('meta[property="og:image:height"]', ghiThe(cs.h));
     }
     out = out.transform(res);
     var r = new Response(out.body, out);

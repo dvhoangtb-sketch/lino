@@ -243,6 +243,11 @@ export function lamSach(d) {
     }
     if (n2) o.anh = an2;
   }
+  /* picture shown when the link is sent, made from the top photo (anh-chia-se.js) */
+  var cs = d.chiaSe;
+  if (cs && typeof cs === 'object' && /^[a-z0-9]{8,24}$/.test(cs.id || '') && /^[a-z0-9]{8,24}$/.test(cs.goc || '')) {
+    o.chiaSe = { id: cs.id, tep: String(cs.tep || 'anh').replace(/[^\w.\- ()À-ỹ]/g, '').slice(0, 100) || 'anh', goc: cs.goc };
+  }
   if (typeof d.luc === 'number' && isFinite(d.luc)) o.luc = d.luc;
   return o;
 }
