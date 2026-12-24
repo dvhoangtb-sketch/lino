@@ -1,5 +1,6 @@
 /* Lino · Luyện thi: màn hình sau khi nộp bài.
-   Nhập họ tên + lớp → chúc mừng kèm ảnh thành tích → thông báo mời chia sẻ Facebook → ghi danh nhận thưởng.
+   Nhập họ tên + lớp → chúc mừng kèm ảnh thành tích, điểm cao là được ghi danh nhận thưởng luôn → lời mời chia sẻ Facebook.
+   Chia sẻ là tuỳ thích, KHÔNG phải điều kiện nhận thưởng (quy định khuyến mãi của Facebook).
    Tên và điểm gửi tới /api/ghi-danh, chủ trung tâm xem ở /quan-ly thẻ "Ghi danh thi". */
 window.LTGhiDanh = (() => {
   const DAT = .8;                      /* từ 80% (8/10 điểm) là điểm cao; đổi thì đổi cả ở functions/api/ghi-danh.js */
@@ -32,7 +33,7 @@ window.LTGhiDanh = (() => {
       <button class="gd-bo" type="button" data-a="gdBo">Bỏ qua, chỉ xem điểm</button>
       <small>Lino lưu tên, lớp và điểm của con để ghi danh trao thưởng.</small></form></div>`;
   }
-  /* xong(t): gọi khi đã lưu; hỏng mạng thì vẫn cho xem điểm, lúc bấm "Đã đăng xong" sẽ gửi lại */
+  /* xong(t): gọi khi đã lưu; hỏng mạng thì vẫn cho xem điểm, hộp mời chia sẻ có nút gửi lại */
   const ghi = t => goi({ viec: 'ghi', ten: t.ten, lop: t.lop, de: t.de, kn: t.kn, dung: t.dung, tong: t.tong, diem: t.diem, thang: t.thang, lan: t.lan }).then(j => { t.ma = j.ma; });
   function ganForm(t, xong) {
     const f = $('#gd-form');
@@ -55,7 +56,7 @@ window.LTGhiDanh = (() => {
       <p class="gd-diem">${diemChu(t)}</p>${t.thang ? `<p>Đúng ${t.dung} / ${t.tong} câu</p>` : loiKhen}
       <p class="gd-loi-khen">${cao ? `Con đạt điểm cao phần ${KN[t.kn]}, ${esc(t.de)}. Lino tự hào về con!` : `Con xem lại câu sai rồi làm lại từ đầu. Đạt từ ${t.thang ? `${so(t.thang * DAT)}/${so(t.thang)} điểm` : `${Math.ceil(t.tong * DAT - 1e-9)}/${t.tong} câu`} là con được ghi danh nhận thưởng.`}</p></section>
       ${cao ? `<div class="gd-anh"><img id="gd-anh" alt="Ảnh thành tích của ${esc(t.ten)}: ${diemChu(t)}, ${esc(t.de)}" width="1080" height="1350" hidden><p id="gd-cho">Lino đang vẽ ảnh thành tích…</p></div>
-      <div class="row mid"><button class="btn big" data-a="gdMoi">Ghi danh nhận thưởng</button><a class="btn white big" id="gd-tai" hidden>Lưu ảnh thành tích</a></div>` : ''}
+      <div class="row mid"><button class="btn big" data-a="gdMoi">Nhận thưởng và chia sẻ</button><a class="btn white big" id="gd-tai" hidden>Lưu ảnh thành tích</a></div>` : ''}
       <div class="row mid gd-duoi">${duoi}</div></div>`;
   }
 
@@ -117,17 +118,19 @@ window.LTGhiDanh = (() => {
   function moi(t) {
     const d = document.createElement('dialog'); d.className = 'gd-hop'; d.setAttribute('aria-labelledby', 'gd-hop-t');
     d.innerHTML = `<button class="gd-dong" type="button" aria-label="Đóng">✕</button>
-      <img src="${hinh('wrapped_gift')}" width="76" height="76" alt=""><h2 id="gd-hop-t">Ghi danh nhận thưởng cùng Lino</h2>
-      <p>Bố mẹ giúp con khoe thành tích trên Facebook, để ${TRANG} ghi danh thành tích và lưu tên con vào danh sách nhận thưởng:</p>
+      <img src="${hinh('wrapped_gift')}" width="56" height="56" alt=""><h2 id="gd-hop-t"></h2><p class="gd-ds"></p>
+      <button class="btn sun big gd-lai" type="button" hidden>Ghi danh lại</button>
+      <p class="gd-moi"><b>Mời bố mẹ khoe thành tích của con trên Facebook</b>, nếu bố mẹ thích:</p>
       <ol><li><b>Chia sẻ website này</b> lên Facebook cá nhân, kèm <b>ảnh thành tích</b> (hoặc ảnh chụp màn hình) của con.</li>
-        <li>Tag trang <a href="${LINK_TRANG}" target="_blank" rel="noopener"><b>${TRANG}</b></a>.</li><li>Tag tên <b>3 người bạn</b> của mình.</li></ol>
+        <li>Tag trang <a href="${LINK_TRANG}" target="_blank" rel="noopener"><b>${TRANG}</b></a>.</li><li>Rủ <b>3 người bạn</b> cùng luyện thi bằng cách tag tên.</li></ol>
       <button class="btn big gd-fb" type="button">Chia sẻ lên Facebook</button>
       <p class="gd-tb" role="status"></p>
       <details><summary>Lời đăng viết sẵn</summary><p class="gd-loi-dang">${esc(loiDang(t))}</p><button class="btn white nho gd-chep" type="button">Chép lời đăng</button></details>
-      <button class="btn sun big gd-xong" type="button">${t.dang ? 'Đã ghi danh' : 'Đã đăng xong, ghi danh'}</button>`;
+      <p class="gd-nho">Chia sẻ hay không, con vẫn được nhận thưởng.</p>
+      <button class="gd-bo gd-dong2" type="button">Để sau</button>`;
     document.body.append(d); const tb = $('.gd-tb', d);
     const dong = () => { d.close(); d.remove(); };
-    d.addEventListener('close', () => d.remove()); $('.gd-dong', d).onclick = dong; d.addEventListener('click', e => { if (e.target === d) dong(); });
+    d.addEventListener('close', () => d.remove()); $('.gd-dong', d).onclick = $('.gd-dong2', d).onclick = dong; d.addEventListener('click', e => { if (e.target === d) dong(); });
     addEventListener('hashchange', dong, { once: true });
     $('.gd-chep', d).onclick = async () => { tb.textContent = await chepDuoc(loiDang(t)) ? 'Đã chép lời đăng.' : 'Máy chưa chép được. Bố mẹ giữ vào lời đăng để chép nhé.'; };
     $('.gd-fb', d).onclick = async () => {
@@ -140,16 +143,15 @@ window.LTGhiDanh = (() => {
       }
       moFb(t, tb, chep);
     };
-    const nut = $('.gd-xong', d); nut.disabled = !!t.dang;
-    nut.onclick = async () => {
-      nut.disabled = true;
-      try { if (!t.ma) await ghi(t); await goi({ viec: 'da-dang', ma: t.ma }); t.dang = true; }
-      catch (e) { tb.textContent = e.message; nut.disabled = false; return; }
-      d.innerHTML = `<button class="gd-dong" type="button" aria-label="Đóng">✕</button><img src="${hinh('party_popper')}" width="96" height="96" alt=""><h2 id="gd-hop-t">Đã ghi danh cho ${esc(t.ten)}!</h2>
-        <p>Mã ghi danh của con: <b class="gd-ma">${t.ma}</b></p><p>Lino sẽ xem bài đăng để trao thưởng. Bố mẹ giữ lại bài đăng và mã này nhé.</p><button class="btn big gd-dong2" type="button">Xong</button>`;
-      $('.gd-dong', d).onclick = $('.gd-dong2', d).onclick = dong; $('.gd-dong2', d).focus();
+    /* tên đã lưu từ lúc nhập; chưa lưu được (rớt mạng) thì cho gửi lại */
+    const nut = $('.gd-lai', d), veDs = loi => {
+      $('#gd-hop-t', d).textContent = t.ma ? 'Con đã được ghi danh nhận thưởng!' : 'Chưa ghi danh được cho con';
+      $('.gd-ds', d).innerHTML = t.ma ? `${TRANG} đã lưu tên ${esc(t.ten)}. Mã của con: <b class="gd-ma">${t.ma}</b>` : esc(loi || 'Mạng vừa bị rớt. Con bấm nút dưới để gửi lại nhé.');
+      nut.hidden = !!t.ma; nut.disabled = false;
     };
-    d.showModal();
+    nut.onclick = async () => { nut.disabled = true; try { await ghi(t); veDs(); t.anh = null; mung(t); /* vẽ lại ảnh có mã */ } catch (e) { veDs(e.message); } };
+    veDs();
+    d.showModal(); d.scrollTop = 0;
   }
   /* máy tính (hoặc máy không chia sẻ được ảnh): lưu ảnh về máy, mở khung chia sẻ web của Facebook */
   function moFb(t, tb, chep) {

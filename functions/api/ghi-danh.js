@@ -4,7 +4,7 @@ import { json, sach } from '../../chinh-sua/tep-chung.js';
 /* Lino: pupils who finish a practice test (/luyen-thi/) leave name + class to be
    listed for the center's reward.
    POST { viec: 'ghi', ten, lop, de, kn, dung, tong, diem, thang, lan }  → { ma }
-   POST { viec: 'da-dang', ma }     the family says the Facebook post is up
+   POST { viec: 'da-dang', ma }     older cached pages only: the family says the post is up (not a condition)
    GET  + password                  every entry, newest first
    POST + password { viec: 'trao' | 'bo-trao' | 'xoa', ma }
    Each entry is its own KV key "thi:<ma>" with the details in its metadata, so

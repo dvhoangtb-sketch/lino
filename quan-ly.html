@@ -395,13 +395,12 @@
   <section class="o" id="o-gd" hidden>
     <h2>Học sinh ghi danh nhận thưởng</h2>
     <div class="huong"><b>Cách dùng:</b><ol>
-      <li>Học sinh nộp bài ở trang <a href="/luyen-thi/" target="_blank" rel="noopener">Luyện thi</a>, nhập tên và lớp thì hiện ở đây. Từ 80% trở lên (8/10 điểm) là điểm cao, được mời đăng Facebook.</li>
-      <li><b>Báo đã đăng</b> là gia đình tự bấm, web không tự kiểm tra được Facebook. Anh mở bài đăng, so <b>mã ghi danh</b> in trên ảnh thành tích rồi mới trao thưởng.</li>
+      <li>Học sinh nộp bài ở trang <a href="/luyen-thi/" target="_blank" rel="noopener">Luyện thi</a>, nhập tên và lớp thì hiện ở đây. Từ 80% trở lên (8/10 điểm) là điểm cao, được ghi danh nhận thưởng.</li>
+      <li>Web mời gia đình chia sẻ Facebook nhưng <b>không bắt buộc</b>: ai đạt điểm cao cũng được thưởng. Khi trao, anh so <b>mã ghi danh</b> trên ảnh thành tích của con.</li>
       <li>Trao xong bấm <b>✓ Đã trao thưởng</b>. Mỗi dòng tự xoá sau 1 năm.</li>
     </ol></div>
     <div class="don-loc" id="gd-loc">
-      <button type="button" data-gd-loc="dang" aria-pressed="true">Báo đã đăng</button>
-      <button type="button" data-gd-loc="cao" aria-pressed="false">Điểm cao, chưa đăng</button>
+      <button type="button" data-gd-loc="cho" aria-pressed="true">Chờ trao thưởng</button>
       <button type="button" data-gd-loc="trao" aria-pressed="false">Đã trao thưởng</button>
       <button type="button" data-gd-loc="tat" aria-pressed="false">Tất cả</button>
       <button type="button" id="gd-tai-lai" class="btn btn--line btn--nho">↻ Tải lại</button>
@@ -1062,8 +1061,8 @@
   });
 
   /* ---------------------------------------------------------- practice-test reward list */
-  var GD = [], gdLoc = 'dang', gdLocTen = { dang: 'Báo đã đăng', cao: 'Điểm cao, chưa đăng', trao: 'Đã trao thưởng', tat: 'Tất cả' };
-  function gdO(d) { return d.trao ? 'trao' : d.dang ? 'dang' : d.dat ? 'cao' : ''; }
+  var GD = [], gdLoc = 'cho', gdLocTen = { cho: 'Chờ trao thưởng', trao: 'Đã trao thưởng', tat: 'Tất cả' };
+  function gdO(d) { return d.trao ? 'trao' : d.dat ? 'cho' : ''; }
   function gdDiem(d) { return (d.thang ? String(d.diem).replace('.', ',') + '/' + String(d.thang).replace('.', ',') + ' điểm · ' : '') + 'đúng ' + d.dung + '/' + d.tong + ' câu'; }
   function gdLay() { return GD.filter(function (d) { return gdLoc === 'tat' || gdO(d) === gdLoc; }); }
   function layGhiDanh() {
@@ -1079,7 +1078,7 @@
     $('#gd-ds').innerHTML = ds.length ? ds.map(function (d) {
       return '<div class="don" data-gd="' + d.ma + '"><div><b>' + L.esc(d.ten) + '</b> · ' + L.esc(d.lop) + '</div><div class="don__ma">' + d.ma + '</div>' +
         '<div class="don__ct"><span>📝 ' + L.esc(d.de) + ', phần ' + (d.kn === 'doc' ? 'Đọc và viết' : 'Nghe') + ' · <b>' + gdDiem(d) + '</b>' + (d.lan > 1 ? ' · làm lần ' + d.lan : ' · làm lần đầu') + '</span>' +
-        '<span>🕘 Làm lúc ' + luc(d.luc) + (d.dang ? ' · <span class="don__bao">Báo đã đăng lúc ' + luc(d.dang) + '</span>' : ' · chưa báo đã đăng') + (d.trao ? ' · đã trao ' + luc(d.trao) : '') + '</span></div>' +
+        '<span>🕘 Làm lúc ' + luc(d.luc) + (d.dang ? ' · <span class="don__bao">Báo đã đăng lúc ' + luc(d.dang) + '</span>' : '') + (d.trao ? ' · đã trao ' + luc(d.trao) : '') + '</span></div>' +
         '<div class="don__nut">' + (d.trao ? '<button class="btn btn--line btn--nho" type="button" data-gd-viec="bo-trao">Bỏ dấu đã trao</button>' : '<button class="btn btn--ok btn--nho" type="button" data-gd-viec="trao">✓ Đã trao thưởng</button>') +
         '<button class="btn btn--xoa btn--nho" type="button" data-gd-viec="xoa">Xoá</button></div></div>';
     }).join('') : '<p class="rong">Chưa có học sinh nào ở mục "' + gdLocTen[gdLoc] + '".</p>';
@@ -1093,8 +1092,8 @@
     /* a leading = + - @ would run as a formula in Excel */
     var o = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
     var gio = function (t) { return t ? new Date(t).toLocaleString('vi-VN') : ''; };
-    var dong = [['Mã ghi danh', 'Họ và tên', 'Lớp', 'Đề', 'Phần', 'Kết quả', 'Lần làm', 'Làm lúc', 'Báo đã đăng', 'Đã trao thưởng']].concat(ds.map(function (d) {
-      return [d.ma, d.ten, d.lop, d.de, d.kn === 'doc' ? 'Đọc và viết' : 'Nghe', gdDiem(d), d.lan, gio(d.luc), gio(d.dang), gio(d.trao)];
+    var dong = [['Mã ghi danh', 'Họ và tên', 'Lớp', 'Đề', 'Phần', 'Kết quả', 'Lần làm', 'Làm lúc', 'Đã trao thưởng']].concat(ds.map(function (d) {
+      return [d.ma, d.ten, d.lop, d.de, d.kn === 'doc' ? 'Đọc và viết' : 'Nghe', gdDiem(d), d.lan, gio(d.luc), gio(d.trao)];
     }));
     var a = document.createElement('a'), u = URL.createObjectURL(new Blob(['\ufeff' + dong.map(function (r) { return r.map(o).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     a.href = u; a.download = 'ghi-danh-thi-lino.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
