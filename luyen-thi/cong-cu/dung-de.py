@@ -92,6 +92,7 @@ def main(bo, lam=None):
                 if k == 'nghe':
                     if pt.get('am'): o['am'] = am(pt['am'])
                     elif S['nghe'].get(so) and not pt.get('am_cau'): o['loi'] = gop_loi([x for x in S['nghe'][so] if bo_loi(x)])
+                if pt.get('dau'): o['dau'] = pt['dau']  # số thứ tự câu đầu tiên của phần (đề đánh số liền, bài nghe đọc "Number 5")
                 if pt.get('thang'): o['thang'] = pt['thang']  # điểm của phần (đề học kỳ, thang 10)
                 K = pt['kieu']
                 if K == 'noi':
@@ -198,10 +199,10 @@ def main(bo, lam=None):
                     if len(c) > 1: q.update(mau=c[1], vi=c[2], amMau=am(f't{t}-noi-{p}-{i}m.mp3'))
                     o['cau'].append(q)
                 kn['noi'].append(o)
-        id_ = f'{bo}-t{t}'
-        json.dump({'id': id_, 'cap': soan['cap'], 'sach': soan['sach'], 'ten': f"{soan.get('ten', 'Test')} {t}", 'chu': de.get('chu', ''), 'kn': kn},
+        id_ = f'{bo}-t{t}'; ten = de.get('ten') or f"{soan.get('ten', 'Test')} {t}"  # đề có tên riêng thì ghi "ten" trong tNN.json
+        json.dump({'id': id_, 'cap': soan['cap'], 'sach': soan['sach'], 'ten': ten, 'chu': de.get('chu', ''), 'kn': kn},
                   open(os.path.join(GOC, 'de', id_ + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-        ds.append({'id': id_, 'thu': bo, 'cap': soan['cap'], 'sach': soan['sach'], 'ten': f"{soan.get('ten', 'Test')} {t}", 'chu': de.get('chu', ''), 'v': soan.get('v', 1)})
+        ds.append({'id': id_, 'thu': bo, 'cap': soan['cap'], 'sach': soan['sach'], 'ten': ten, 'chu': de.get('chu', ''), 'v': soan.get('v', 1)})
     # xoá hình, tiếng không còn dùng
     for sub in ('h', 'am'):
         for x in os.listdir(os.path.join(ra, sub)):
@@ -211,7 +212,7 @@ def main(bo, lam=None):
     if os.path.exists(p):
         m = re.search(r'=\s*(\[.*\]);', open(p, encoding='utf-8').read(), re.S)
         cu = [d for d in json.loads(m.group(1)) if d['thu'] != bo] if m else []
-    tat = sorted(cu + ds, key=lambda d: (['starters', 'movers', 'flyers', 'lop1', 'lop2', 'lop3', 'lop4', 'lop5'].index(d['cap']), d['thu'], int(d['ten'].split()[-1])))
+    tat = sorted(cu + ds, key=lambda d: (['starters', 'movers', 'flyers', 'lop1', 'lop2', 'lop3', 'lop4', 'lop5'].index(d['cap']), d['thu'], int(d['id'].rsplit('-t', 1)[1])))
     open(p, 'w', encoding='utf-8').write('/* Danh sách đề luyện thi, do cong-cu/dung-de.py tạo. */\nwindow.LT_DS = ' + json.dumps(tat, ensure_ascii=False, indent=0) + ';\n')
     print('xong', len(ds), 'đề,', len(dung), 'file')
 

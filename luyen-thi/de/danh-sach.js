@@ -91,6 +91,24 @@ window.LT_DS = [
 "v": 1
 },
 {
+"id": "dc1-t1",
+"thu": "dc1",
+"cap": "lop1",
+"sach": "Học kỳ 1",
+"ten": "Đề cương ôn tập",
+"chu": "Tiếng Anh 1 · Unit 1–8",
+"v": 1
+},
+{
+"id": "dc2-t1",
+"thu": "dc2",
+"cap": "lop2",
+"sach": "Học kỳ 1",
+"ten": "Đề cương ôn tập",
+"chu": "Tiếng Anh 2 · Unit 1–8",
+"v": 1
+},
+{
 "id": "hk2-t1",
 "thu": "hk2",
 "cap": "lop2",
@@ -124,6 +142,15 @@ window.LT_DS = [
 "sach": "Học kỳ 1",
 "ten": "Đề 4",
 "chu": "Tiếng Anh 2 · Unit 1–8",
+"v": 1
+},
+{
+"id": "dc3-t1",
+"thu": "dc3",
+"cap": "lop3",
+"sach": "Học kỳ 1",
+"ten": "Đề cương ôn tập",
+"chu": "Tiếng Anh 3 · Unit 1–10",
 "v": 1
 },
 {
@@ -163,6 +190,15 @@ window.LT_DS = [
 "v": 1
 },
 {
+"id": "dc4-t1",
+"thu": "dc4",
+"cap": "lop4",
+"sach": "Học kỳ 1",
+"ten": "Đề cương ôn tập",
+"chu": "Tiếng Anh 4 · Unit 1–10",
+"v": 1
+},
+{
 "id": "hk4-t1",
 "thu": "hk4",
 "cap": "lop4",
@@ -196,6 +232,15 @@ window.LT_DS = [
 "sach": "Học kỳ 1",
 "ten": "Đề 4",
 "chu": "Tiếng Anh 4 · Unit 1–10",
+"v": 1
+},
+{
+"id": "dc5-t1",
+"thu": "dc5",
+"cap": "lop5",
+"sach": "Học kỳ 1",
+"ten": "Đề cương ôn tập",
+"chu": "Tiếng Anh 5 · Unit 1–10",
 "v": 1
 },
 {

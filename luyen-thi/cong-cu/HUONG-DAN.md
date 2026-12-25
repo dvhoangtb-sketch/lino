@@ -67,5 +67,15 @@ Nguồn: Drive `CAM & GLOBAL/GRADE N/SEMESTER TEST/ĐỀ 1…4`, chỉ lấy tro
 - Lớp 5 đề 1–3 trên Drive chỉ có tờ Speaking và file nghe: câu hỏi nghe do Lino soạn theo file nghe. Có đề giấy thì thay vào `soan/hk5/t01–t03.json`.
 - Đáp án in sai đã sửa: lớp 3 đề 1 (nghe 2, đọc 3, đọc 4), lớp 4 đề 4 (đọc 1 câu 3), lớp 4 đề 1 (nghe 2: tranh in Friday, file nghe là Sunday).
 
+## Đề cương ôn tập HK1 lớp 1–5 (bộ `dc1`…`dc5`)
+Nguồn: Drive `CAM & GLOBAL/TỔNG ÔN/HK1`, mục `Đề cương ôn tập` + `Audio/Audio Đề Cương`.
+1. `lay-de-cuong.py "<thư mục HK1>"` lấy hình, cắt file nghe thành phần A, phần B.
+2. `lam-giong-noi.py dcN` tạo tiếng đọc phần Nói, rồi `dung-de.py dcN`.
+- `ten` trong `tNN.json` là tên riêng của đề ("Đề cương ôn tập"), thay cho "Đề 1".
+- `dau` = số thứ tự câu đầu của phần: đề đánh số liền 1–28 và bài nghe đọc "Number 5", nên số trên web phải khớp.
+- Đề không ghi điểm: Lino chia Nghe 4 điểm, Đọc viết 6 điểm.
+- Khối 2, câu 4, 6, 7, 8: file nghe đọc ox, road, square, juice, khác đáp án in (fox, river, quiz, jam). Web chấm theo file nghe.
+- Chưa đưa: bảng Kiến thức trọng tâm, câu 32 lớp 1 (làm theo lệnh).
+
 ## Câu hướng dẫn mỗi phần
 Trang tự viết theo dạng bài và số ví dụ (`chiDan` trong `js/luyen-thi.js`), theo thao tác trên web: bấm, gõ. `de`, `vi` trong file soạn chỉ ghi lại chữ trên đề giấy, không hiện ra. Thêm dạng bài mới thì thêm một `case` vào `chiDan`.

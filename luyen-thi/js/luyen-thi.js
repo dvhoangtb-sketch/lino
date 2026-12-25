@@ -1,4 +1,4 @@
-/* Lino · Luyện thi: Cambridge thiếu nhi (Starters, Movers, Flyers) và đề học kỳ ở trường (lớp 2 đến lớp 5).
+/* Lino · Luyện thi: Cambridge thiếu nhi (Starters, Movers, Flyers) và đề học kỳ ở trường (lớp 1 đến lớp 5).
    Mỗi đề là một file de/<id>.json (soạn bằng cong-cu/dung-de.py). Trang này hiện đề,
    cho bé làm từng phần, tự chấm, tính khiên và chữa câu sai. Kết quả lưu trên máy (localStorage). */
 {
@@ -12,6 +12,7 @@
     movers: { ten: 'A1 Movers', ngan: 'Movers', tuoi: 'Khoảng 8 – 10 tuổi', mo: 'Hội thoại đơn giản, đọc hiểu đoạn ngắn, viết hoàn chỉnh câu.', mau: 'k1' },
     flyers: { ten: 'A2 Flyers', ngan: 'Flyers', tuoi: 'Khoảng 9 – 12 tuổi', mo: 'Bậc cao nhất của YLE: viết đoạn văn, câu chuyện ngắn theo tranh.', mau: 'k4' },
     /* đề học kỳ ở trường: tính điểm thang 10 (mỗi phần có `thang`), không tính khiên */
+    lop1: { hk: true, ten: 'Học kỳ lớp 1', ngan: 'học kỳ lớp 1', tuoi: 'Tiếng Anh 1', mo: 'Nghe chọn tranh, chọn chữ còn thiếu, nhìn tranh viết từ.', mau: 'k1' },
     lop2: { hk: true, ten: 'Học kỳ lớp 2', ngan: 'học kỳ lớp 2', tuoi: 'Tiếng Anh 2', mo: 'Nghe chọn tranh, đọc ghép tranh, viết chữ còn thiếu.', mau: 'k2' },
     lop3: { hk: true, ten: 'Học kỳ lớp 3', ngan: 'học kỳ lớp 3', tuoi: 'Tiếng Anh 3', mo: 'Nghe chọn tranh, đọc và ghép câu, xếp từ thành câu.', mau: 'k3' },
     lop4: { hk: true, ten: 'Học kỳ lớp 4', ngan: 'học kỳ lớp 4', tuoi: 'Tiếng Anh 4', mo: 'Nghe điền từ, đọc hiểu đúng sai, viết câu hỏi và câu trả lời.', mau: 'k0' },
@@ -80,7 +81,7 @@
 
   const the = hk => Object.entries(CAP).filter(([, c]) => !!c.hk === hk).map(([k, c]) => { const n = DS.filter(d => d.cap === k).length; return `<a class="tile cap ${c.mau}" href="#${k}"><b>${c.ten}</b><small>${c.tuoi}</small><small>${c.mo}</small><span class="dem">${n ? n + ' đề luyện' : 'Sắp có đề'}</span></a>`; }).join('');
   function trangHK() {
-    document.title = 'Đề học kỳ lớp 2 đến lớp 5 · Lino';
+    document.title = 'Đề học kỳ lớp 1 đến lớp 5 · Lino';
     show(`<div class="wrap page"><a class="btn white" href="#">${I('back')} Các cấp</a><h1 style="margin-top:16px">Thi học kỳ ở trường</h1><p class="lead">Con học lớp mấy? Chọn lớp để xem đề.</p><div class="caps bon" style="margin-top:20px">${the(true)}</div></div>`, 'hoc-ky');
   }
   function trangDau() {
@@ -140,7 +141,8 @@
     if (c.chon.includes('True')) return ['Read the text. Choose True or False.', ['doc', 'Đọc <b>đoạn văn</b>'], ['bam', 'Câu đúng với đoạn văn: bấm <b>True</b>. Câu sai: bấm <b>False</b>']];
     if (c.chon.includes('✔')) return ['Look and read. Choose ✔ (right) or ✘ (wrong).', ['nhin', 'Nhìn tranh, đọc câu'], ['bam', 'Câu đúng với tranh: bấm <b>✔</b>. Câu sai: bấm <b>✘</b>']];
     if (c.chon.includes('yes')) return ['Look and read. Choose yes or no.', ['nhin', 'Nhìn tranh, đọc câu'], ['bam', 'Câu đúng với tranh: bấm <b>yes</b>. Câu sai: bấm <b>no</b>']];
-    const tranh = /\.webp$/.test(c.chon[0]), gi = tranh ? ['picture', 'tranh đúng'] : c.chon.every(x => x.length === 1) ? ['letter', 'chữ cái đúng'] : nghe && !c.hoi ? ['sentence', 'câu nghe được'] : ['answer', 'đáp án đúng'], nhin = !nghe && c.anh;
+    if (!nghe && c.hoi?.includes('_')) return ['Read. Choose the missing letters.', ['doc', 'Đọc <b>từ</b> và nghĩa tiếng Việt'], ['bam', 'Bấm vào <b>chữ còn thiếu</b>']];
+    const tranh = /\.webp$/.test(c.chon[0]), gi = tranh ? ['picture', 'tranh đúng'] : c.chon.every(x => x.length === 1) ? ['letter', 'chữ cái đúng'] : nghe && !c.hoi ? (c.chon.some(x => /[.?!]$/.test(x)) ? ['sentence', 'câu nghe được'] : ['word', 'từ nghe được']) : ['answer', 'đáp án đúng'], nhin = !nghe && c.anh;
     return [`${nghe ? 'Listen' : nhin ? 'Look, read' : 'Read'} and choose the correct ${gi[0]}.`, nghe ? ng : nhin ? ['nhin', 'Nhìn tranh, đọc câu'] : pt.van ? ['doc', 'Đọc <b>đoạn văn</b>, rồi đọc câu'] : ['doc', 'Đọc câu'], ['bam', `Bấm vào <b>${gi[1]}</b>`]];
   }
   function huongDan(pt, kn) {
@@ -181,6 +183,9 @@
     return `<div class="chua ${ok ? 'dung' : 'sai'}"><b>${ok ? 'Đúng rồi!' : 'Chưa đúng.'}</b> ${ok ? '' : `Đáp án: <b>${esc(dap)}</b>.`}${c.giai ? ` <span>${esc(c.giai)}</span>` : ''}${!ok && c.loi?.length ? `<details open><summary>Lời bài nghe</summary>${c.loi.map(l => `<p>${esc(l)}</p>`).join('')}</details>` : ''}</div>`;
   }
 
+  /* số thứ tự câu: đề cương đánh số liền từ phần này sang phần khác (pt.dau), khớp với số đọc trong bài nghe */
+  const stt = (pt, i) => i + (pt.dau || 1);
+
   /* các dạng bài: mỗi hàm vẽ phần bài, trả lời lưu vào S.tl[p][i] */
   const VE = {};
   /* nối tên với người trong tranh */
@@ -219,14 +224,14 @@
   VE.chon = (pt, p) => `${pt.van ? `<div class="doan-van">${esc(pt.van)}</div>` : ''}${pt.anh ? `<img class="tranh-lon" src="${f(S.D, pt.anh)}" alt="Tranh của phần này">` : ''}<div class="cau-ds chon-ds">${pt.vd ? cauChon(pt, pt.vd, 'vd', p) : ''}${pt.cau.map((c, i) => cauChon(pt, c, i, p)).join('')}</div>`;
   function cauChon(pt, c, i, p) {
     const vd = i === 'vd', anh = c.chon.every(x => /\.webp$/.test(x)), v = vd ? c.dap : S.tl[p][i] ?? -1, kh = vd || khoa(p, i);
-    return `<div class="cau ${vd ? 'vd' : ''} ${anh ? 'anh3' : ''}"><div class="hoi"><span class="so">${vd ? 'Ví dụ' : i + 1}</span>${c.hoi ? `<b>${esc(c.hoi)}</b>` : ''}${c.am && !vd ? `<button class="nghe nho" data-a="ngheCau|${i}">${I('play')}<span>Nghe</span></button>` : ''}</div>
+    return `<div class="cau ${vd ? 'vd' : ''} ${anh ? 'anh3' : ''}"><div class="hoi"><span class="so">${vd ? 'Ví dụ' : stt(pt, i)}</span>${c.hoi ? `<b>${esc(c.hoi)}</b>` : ''}${c.am && !vd ? `<button class="nghe nho" data-a="ngheCau|${i}">${I('play')}<span>Nghe</span></button>` : ''}</div>
       ${c.anh ? `<img class="tranh-cau" src="${f(S.D, c.anh)}" alt="">` : ''}
       <div class="opts ${anh ? 'tranh' : ''} ${anh && c.chon.length === 2 ? 'hai' : ''}">${c.chon.map((x, j) => `<button class="opt ${+v === j ? 'on' : ''} ${vd && j === c.dap ? 'mauvd' : ''}" data-a="chonO|${i}|${j}" ${kh ? 'disabled' : ''} aria-pressed="${+v === j}">${anh ? `<img src="${f(S.D, x)}" alt="Tranh ${'ABCDEFGH'[j]}"><span class="chu">${'ABCDEFGH'[j]}</span>` : esc(x)}</button>`).join('')}</div>${vd ? '' : ketCau(pt, p, i)}</div>`;
   }
   A.chonO = (i, j) => { if (khoa(S.p, +i)) return; S.tl[S.p][+i] = +j; veLai(); };
   /* viết từ hoặc số */
   VE.viet = (pt, p) => `${pt.anh ? `<img class="tranh-lon" src="${f(S.D, pt.anh)}" alt="Tranh của phần này">` : ''}<div class="cau-ds">${pt.vd ? [].concat(pt.vd).map(v => `<div class="cau vd viet"><span class="so">Ví dụ</span><label>${esc(v.hoi)}</label><span class="dong">${v.truoc ? `<span>${esc(v.truoc)}</span>` : ''}<span class="o-viet mau">${esc(v.dap)}</span></span></div>`).join('') : ''}
-    ${pt.cau.map((c, i) => `<div class="cau viet">${c.anh ? `<img class="tranh-cau" src="${f(S.D, c.anh)}" alt="">` : ''}<span class="so">${i + 1}</span>${c.chu ? cauThieu(c, i, p) : `${c.hoi ? `<label for="v${i}">${esc(c.hoi)}</label>` : ''}<span class="dong${c.kieuTu ? ' dai' : ''}${c.kieuTu && c.hoi ? ' duoi' : ''}">${c.truoc ? `<span>${esc(c.truoc)}</span>` : ''}<input id="v${i}" class="o-viet" data-i="${i}" aria-label="Câu ${i + 1}" placeholder="${esc(c.goi || '')}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.tl[p][i] ?? '')}" ${khoa(p, i) ? 'disabled' : ''}>${c.sau ? `<span>${esc(c.sau)}</span>` : ''}</span>`}${ketCau(pt, p, i)}</div>`).join('')}</div>`;
+    ${pt.cau.map((c, i) => `<div class="cau viet">${c.anh ? `<img class="tranh-cau" src="${f(S.D, c.anh)}" alt="">` : ''}<span class="so">${stt(pt, i)}</span>${c.chu ? cauThieu(c, i, p) : `${c.hoi ? `<label for="v${i}">${esc(c.hoi)}</label>` : ''}<span class="dong${c.kieuTu ? ' dai' : ''}${c.kieuTu && c.hoi ? ' duoi' : ''}">${c.truoc ? `<span>${esc(c.truoc)}</span>` : ''}<input id="v${i}" class="o-viet" data-i="${i}" aria-label="Câu ${stt(pt, i)}" placeholder="${esc(c.goi || '')}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.tl[p][i] ?? '')}" ${khoa(p, i) ? 'disabled' : ''}>${c.sau ? `<span>${esc(c.sau)}</span>` : ''}</span>`}${ketCau(pt, p, i)}</div>`).join('')}</div>`;
   /* câu hội thoại có một từ còn thiếu (biết trước số chữ cái: c.chu) */
   const cauThieu = (c, i, p) => `<div class="cau-dai hoi-thoai">${c.hoi ? esc(c.hoi) + '\n' : ''}${esc(c.truoc || '')} <input id="v${i}" class="o-viet" data-i="${i}" maxlength="${c.chu}" style="width:${c.chu * 20 + 26}px" placeholder="${'_ '.repeat(c.chu).trim()}" aria-label="Câu ${i + 1}: từ còn thiếu, ${c.chu} chữ cái" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.tl[p][i] ?? '')}" ${khoa(p, i) ? 'disabled' : ''}>${esc(c.sau || '')}</div>`;
   /* xếp chữ cái thành từ */
@@ -247,7 +252,7 @@
   /* xếp các thẻ từ thành câu: trả lời là mảng số thứ tự thẻ */
   VE.cau = (pt, p) => `<div class="cau-ds">${pt.vd ? `<div class="cau vd xc"><span class="so">Ví dụ</span><div class="xc-nd">${pt.vd.tu ? `<div class="the-tu mo">${pt.vd.tu.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<p class="cau-mau">${esc(pt.vd.dap)}</p></div></div>` : ''}
     ${pt.cau.map((c, i) => { const v = S.tl[p][i] || [], kh = khoa(p, i);
-      return `<div class="cau xc">${c.anh ? `<img class="tranh-cau" src="${f(S.D, c.anh)}" alt="">` : ''}<span class="so">${i + 1}</span><div class="xc-nd">
+      return `<div class="cau xc">${c.anh ? `<img class="tranh-cau" src="${f(S.D, c.anh)}" alt="">` : ''}<span class="so">${stt(pt, i)}</span><div class="xc-nd">
         <div class="dong-cau" aria-live="polite">${v.length ? v.map((k, j) => `<button data-a="boThe|${i}|${j}" ${kh ? 'disabled' : ''} aria-label="Bỏ từ ${esc(c.tu[k])}">${esc(c.tu[k])}</button>`).join('') : '<i>Bấm các từ bên dưới</i>'}</div>
         ${kh ? '' : `<div class="the-tu">${c.tu.map((w, k) => `<button data-a="themThe|${i}|${k}" ${v.includes(k) ? 'disabled' : ''}>${esc(w)}</button>`).join('')}</div>`}
         ${c.dapLai ? `<p class="dap-lai">– ${esc(c.dapLai)}</p>` : ''}</div>${ketCau(pt, p, i)}</div>`; }).join('')}</div>`;
